@@ -1,7 +1,7 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
-*$py.class
+*.class
 *.so
 .Python
 build/
@@ -38,16 +38,13 @@ ENV/
 .DS_Store
 Thumbs.db
 
-# Exclude datasets
-res/
+# Exclude CSV datasets but keep Excel recommendations file
 *.csv
+!res/disease\ recommendations.xlsx
 
 # Exclude user profiles (will be created at runtime)
 profiles/
 *.json
-
-# Exclude documentation files
-*.md
 
 # Environment variables (secrets)
 .env
@@ -57,21 +54,6 @@ profiles/
 # Large model files (too big for GitHub)
 models/trained_models.joblib
 *.joblib
-!README.md
 
-# Keep trained models for production
-# models/trained_models.joblib IS INCLUDED
-
-# Exclude training files (not needed in production)
-src/train_model.py
-src/gui_app.py
-src/main.py
-src/recommendations.py
-
-# Exclude training code (not needed for production)
-src/train_model.py
-src/gui_app.py
-src/main.py
-
-# Exclude logs
-logs/
+# Exclude documentation files
+*.md
