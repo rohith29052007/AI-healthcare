@@ -1,14 +1,23 @@
 """
 Disease Recommendations Module
-Provides solutions, treatments, and recommendations for predicted diseases
+Loads solutions, treatments, and recommendations from Excel file
+Falls back to hardcoded data if Excel not available
 """
 
-# Comprehensive disease solutions database
-DISEASE_SOLUTIONS = {
+import os
+from pathlib import Path
+
+# Global cache for loaded diseases
+_disease_cache = {}
+_cache_loaded = False
+
+# Fallback hardcoded solutions (for when Excel is not available)
+DISEASE_SOLUTIONS_FALLBACK = {
     'common cold': {
         'description': 'A viral infection affecting the upper respiratory tract',
         'symptoms': ['Runny nose', 'Sore throat', 'Cough', 'Sneezing', 'Mild fever'],
         'treatments': [
+
             'Rest and sleep (7-8 hours daily)',
             'Drink plenty of fluids (water, warm tea, soup)',
             'Take vitamin C supplements or citrus fruits',
@@ -373,98 +382,184 @@ DISEASE_SOLUTIONS = {
     }
 }
 
+# Main DISEASE_SOLUTIONS will be loaded from Excel
+DISEASE_SOLUTIONS = {}
+
+
+def load_diseases_from_excel():
+    """
+    Load disease recommendations from Excel file
+    Returns dictionary of diseases or empty dict if Excel not available
+    """
+    global _disease_cache, _cache_loaded
+    
+    if _cache_loaded and _disease_cache:
+        return _disease_cache
+    
+    try:
+        import pandas as pd
+    except ImportError:
+        print("[WARNING] pandas not available. Using fallback recommendations.")
+        _disease_cache = DISEASE_SOLUTIONS_FALLBACK.copy()
+        _cache_loaded = True
+        return _disease_cache
+    
+    try:
+        project_root = Path(__file__).parent.parent
+        excel_file = os.path.join(project_root, "res", "disease recommendations.xlsx")
+        
+        if not os.path.exists(excel_file):
+            print(f"[WARNING] Excel file not found: {excel_file}. Using fallback recommendations.")
+            _disease_cache = DISEASE_SOLUTIONS_FALLBACK.copy()
+            _cache_loaded = True
+            return _disease_cache
+        
+        # Read Excel file
+        df = pd.read_excel(excel_file, sheet_name=0)
+        
+        # Convert to dictionary
+        for idx, row in df.iterrows():
+            disease_name = str(row['diseases']).strip().lower()
+            
+            # Skip empty rows
+            if not disease_name or disease_name == 'nan':
+                continue
+            
+            # Extract data from columns
+            symptoms = []
+            if pd.notna(row.get('Symptoms', '')):
+                symptoms_str = str(row['Symptoms']).strip()
+                if symptoms_str and symptoms_str.lower() != 'nan':
+                    symptoms = [s.strip() for s in symptoms_str.split(',') if s.strip()]
+            
+            treatments = []
+            if pd.notna(row.get('Remedies/Treatments', '')):
+                treatments_str = str(row['Remedies/Treatments']).strip()
+                if treatments_str and treatments_str.lower() != 'nan':
+                    treatments = [t.strip() for t in treatments_str.split(',') if t.strip()]
+            
+            recommendations = []
+            if pd.notna(row.get('Recommendations/Tips', '')):
+                rec_str = str(row['Recommendations/Tips']).strip()
+                if rec_str and rec_str.lower() != 'nan':
+                    recommendations = [r.strip() for r in rec_str.split(',') if r.strip()]
+            
+            home_remedies = []
+            if pd.notna(row.get('Home Remedies', '')):
+                home_str = str(row['Home Remedies']).strip()
+                if home_str and home_str.lower() != 'nan':
+                    home_remedies = [h.strip() for h in home_str.split(',') if h.strip()]
+            
+            # Build disease entry
+            _disease_cache[disease_name] = {
+                'description': f'Information about {disease_name.title()}',
+                'symptoms': symptoms,
+                'treatments': treatments,
+                'home_remedies': home_remedies,
+                'medications': recommendations[:3] if len(recommendations) >= 3 else recommendations,
+                'when_to_see_doctor': ['Consult a healthcare professional for proper diagnosis'],
+                'prevention': recommendations[3:6] if len(recommendations) > 3 else [],
+                'duration': 'Variable',
+                'severity': 'Moderate'
+            }
+        
+        _cache_loaded = True
+        print(f"[OK] Loaded {len(_disease_cache)} diseases from Excel")
+        return _disease_cache
+        
+    except Exception as e:
+        print(f"[WARNING] Error loading Excel: {e}. Using fallback recommendations.")
+        _disease_cache = DISEASE_SOLUTIONS_FALLBACK.copy()
+        _cache_loaded = True
+        return _disease_cache
+
 
 def get_disease_solutions(disease_name):
     """
-    Get comprehensive solutions for a disease
+    Get disease solutions/recommendations by disease name
     
     Args:
         disease_name: Name of the disease
     
     Returns:
-        Dictionary with recommendations and solutions
+        Dictionary with solutions or None if disease not found
     """
-    disease_lower = disease_name.lower().strip()
+    # Load diseases from Excel on first call
+    if not DISEASE_SOLUTIONS:
+        loaded = load_diseases_from_excel()
+        DISEASE_SOLUTIONS.update(loaded)
     
-    # Direct match
-    if disease_lower in DISEASE_SOLUTIONS:
-        return DISEASE_SOLUTIONS[disease_lower]
+    disease_name_lower = disease_name.strip().lower()
     
-    # Fuzzy match - check for similar names
-    for disease_key in DISEASE_SOLUTIONS.keys():
-        if disease_lower in disease_key or disease_key in disease_lower:
-            return DISEASE_SOLUTIONS[disease_key]
+    # Try exact match first
+    if disease_name_lower in DISEASE_SOLUTIONS:
+        return DISEASE_SOLUTIONS[disease_name_lower]
     
-    # Default response for unknown disease
+    # Try partial match
+    for disease in DISEASE_SOLUTIONS:
+        if disease in disease_name_lower or disease_name_lower in disease:
+            return DISEASE_SOLUTIONS[disease]
+    
+    # Return generic recommendation if not found
     return {
-        'description': f'Information about {disease_name} is not available in our database',
-        'symptoms': ['Please consult a healthcare professional'],
-        'treatments': ['Seek medical advice from a qualified doctor'],
-        'home_remedies': ['Rest and maintain proper hygiene'],
-        'medications': ['As prescribed by your doctor'],
-        'when_to_see_doctor': ['As soon as possible for proper diagnosis'],
-        'prevention': ['Maintain good health habits and hygiene'],
-        'duration': 'Varies - consult doctor',
-        'severity': 'Unknown - REQUIRES MEDICAL ASSESSMENT'
+        'description': f'Information about {disease_name}',
+        'symptoms': [],
+        'treatments': ['Consult a healthcare professional'],
+        'home_remedies': [],
+        'medications': [],
+        'when_to_see_doctor': ['Seek medical attention for proper diagnosis'],
+        'prevention': [],
+        'duration': 'Variable',
+        'severity': 'Unknown'
     }
 
 
 def format_solutions_for_display(disease_name):
     """
-    Format disease solutions nicely for display
+    Format solutions as string for web display
     
     Args:
         disease_name: Name of the disease
     
     Returns:
-        Formatted string with recommendations
+        Formatted string with HTML-friendly output
     """
     solutions = get_disease_solutions(disease_name)
     
-    formatted = f"""
-╔════════════════════════════════════════════════════════════════╗
-║                        TREATMENT GUIDE                         ║
-║                     for {disease_name.upper()}
-╚════════════════════════════════════════════════════════════════╝
-
-📋 DESCRIPTION:
-{solutions['description']}
-
-🩺 COMMON SYMPTOMS:
-{format_list(solutions['symptoms'])}
-
-💊 RECOMMENDED TREATMENTS:
-{format_list(solutions['treatments'])}
-
-🏡 HOME REMEDIES:
-{format_list(solutions['home_remedies'])}
-
-💉 MEDICATIONS:
-{format_list(solutions['medications'])}
-
-⚠️ WHEN TO SEE A DOCTOR:
-{format_list(solutions['when_to_see_doctor'])}
-
-🛡️ PREVENTION:
-{format_list(solutions['prevention'])}
-
-⏱️ EXPECTED DURATION: {solutions['duration']}
-🔴 SEVERITY LEVEL: {solutions['severity']}
-
-════════════════════════════════════════════════════════════════
-
-⚕️ IMPORTANT: This information is for educational purposes.
-   Always consult a healthcare professional for proper diagnosis
-   and treatment.
-"""
-    return formatted
+    if not solutions:
+        return f"No information found for {disease_name}"
+    
+    html = f"<h3>{disease_name.title()}</h3>"
+    
+    if solutions.get('description'):
+        html += f"<p><strong>Description:</strong> {solutions['description']}</p>"
+    
+    html += format_list("Treatments", solutions.get('treatments', []))
+    html += format_list("Home Remedies", solutions.get('home_remedies', []))
+    html += format_list("Medications", solutions.get('medications', []))
+    html += format_list("When to See Doctor", solutions.get('when_to_see_doctor', []))
+    html += format_list("Prevention", solutions.get('prevention', []))
+    
+    return html
 
 
-def format_list(items):
-    """Format list items with bullet points"""
-    if isinstance(items, list):
-        return '\n'.join([f'  • {item}' for item in items])
-    return f'  • {items}'
+def format_list(title, items):
+    """Format a list of items as HTML"""
+    if not items:
+        return ""
+    
+    html = f"<h4>{title}:</h4><ul>"
+    for item in items:
+        html += f"<li>{item}</li>"
+    html += "</ul>"
+    
+    return html
+
+
+# Initialize DISEASE_SOLUTIONS from Excel on module load
+DISEASE_SOLUTIONS.update(load_diseases_from_excel())
+
+print("[OK] Recommendations module loaded with {} diseases".format(len(DISEASE_SOLUTIONS)))
 
 
 if __name__ == '__main__':

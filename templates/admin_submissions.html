@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Submissions - Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="section">
+    <h1>📧 Contact Form Submissions</h1>
+    
+    {% if error %}
+    <div style="background: #f8d7da; border: 1px solid #f5c6cb; padding: 15px; border-radius: 5px; margin: 20px 0; color: #721c24;">
+        <strong>Error:</strong> {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Statistics -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin: 30px 0;">
+        <div style="background: #e3f2fd; padding: 20px; border-radius: 8px; text-align: center; border-left: 4px solid #2196F3;">
+            <div style="font-size: 32px; font-weight: bold; color: #2196F3;">{{ stats.total }}</div>
+            <div style="color: #666; font-size: 14px;">Total Submissions</div>
+        </div>
+        <div style="background: #c8e6c9; padding: 20px; border-radius: 8px; text-align: center; border-left: 4px solid #4CAF50;">
+            <div style="font-size: 32px; font-weight: bold; color: #4CAF50;">{{ stats.responded }}</div>
+            <div style="color: #666; font-size: 14px;">Responded</div>
+        </div>
+        <div style="background: #fff9c4; padding: 20px; border-radius: 8px; text-align: center; border-left: 4px solid #FBC02D;">
+            <div style="font-size: 32px; font-weight: bold; color: #F57F17;">{{ stats.pending }}</div>
+            <div style="color: #666; font-size: 14px;">Pending</div>
+        </div>
+        <div style="background: #f3e5f5; padding: 20px; border-radius: 8px; text-align: center; border-left: 4px solid #9C27B0;">
+            <div style="font-size: 32px; font-weight: bold; color: #9C27B0;">{{ stats.response_rate }}%</div>
+            <div style="color: #666; font-size: 14px;">Response Rate</div>
+        </div>
+    </div>
+
+    <!-- Submissions Table -->
+    <div style="background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); overflow: hidden;">
+        {% if submissions %}
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead style="background: #f5f5f5; border-bottom: 2px solid #ddd;">
+                <tr>
+                    <th style="padding: 15px; text-align: left; font-weight: 600; color: #333;">Email</th>
+                    <th style="padding: 15px; text-align: left; font-weight: 600; color: #333;">Subject</th>
+                    <th style="padding: 15px; text-align: left; font-weight: 600; color: #333;">Date</th>
+                    <th style="padding: 15px; text-align: left; font-weight: 600; color: #333;">Status</th>
+                    <th style="padding: 15px; text-align: left; font-weight: 600; color: #333;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in submissions %}
+                <tr style="border-bottom: 1px solid #eee; transition: background 0.2s;" 
+                    onmouseover="this.style.background='#f9f9f9'" 
+                    onmouseout="this.style.background='white'">
+                    <td style="padding: 15px;">
+                        <strong>{{ submission.email }}</strong>
+                    </td>
+                    <td style="padding: 15px;">{{ submission.subject }}</td>
+                    <td style="padding: 15px; font-size: 13px; color: #666;">
+                        {{ submission.created_at[:10] }}
+                    </td>
+                    <td style="padding: 15px;">
+                        {% if submission.response_sent %}
+                        <span style="background: #d4edda; color: #155724; padding: 5px 10px; border-radius: 3px; font-size: 12px; font-weight: 600;">
+                            ✓ Responded
+                        </span>
+                        {% else %}
+                        <span style="background: #fff3cd; color: #856404; padding: 5px 10px; border-radius: 3px; font-size: 12px; font-weight: 600;">
+                            ⏳ Pending
+                        </span>
+                        {% endif %}
+                    </td>
+                    <td style="padding: 15px;">
+                        <button onclick="viewSubmission({{ submission.id }}, '{{ submission.email }}', '{{ submission.subject }}', '{{ submission.message | replace('\n', ' ') }}')" 
+                                style="background: #2196F3; color: white; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-size: 12px; margin-right: 5px;">
+                            View
+                        </button>
+                        {% if not submission.response_sent %}
+                        <button onclick="markResponded({{ submission.id }})" 
+                                style="background: #4CAF50; color: white; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-size: 12px; margin-right: 5px;">
+                            Mark Done
+                        </button>
+                        {% endif %}
+                        <button onclick="deleteSubmission({{ submission.id }}, '{{ submission.email }}')" 
+                                style="background: #f44336; color: white; border: none; padding: 6px 12px; border-radius: 3px; cursor: pointer; font-size: 12px;">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div style="padding: 60px; text-align: center; color: #999;">
+            <p style="font-size: 18px; margin: 0;">No contact submissions yet</p>
+            <p style="font-size: 14px; margin: 10px 0;">Contact form submissions will appear here</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Export Button -->
+    <div style="margin-top: 30px;">
+        <button onclick="exportToCSV()" 
+                style="background: #FF9800; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-size: 14px; font-weight: 600;">
+            📥 Export as CSV
+        </button>
+    </div>
+</section>
+
+<!-- View Submission Modal -->
+<div id="viewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; padding: 20px;">
+    <div style="background: white; border-radius: 8px; max-width: 800px; margin: 50px auto; padding: 30px; max-height: 80vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h2 id="modalTitle" style="margin: 0;">View Submission</h2>
+            <button onclick="closeModal()" style="background: none; border: none; font-size: 24px; cursor: pointer; padding: 0; width: 30px; height: 30px;">×</button>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <strong>Email:</strong> <span id="modalEmail"></span>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <strong>Subject:</strong> <span id="modalSubject"></span>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <strong>Message:</strong>
+            <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin-top: 10px; white-space: pre-wrap; word-wrap: break-word;">
+                <span id="modalMessage"></span>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 30px;">
+            <button onclick="closeModal()" 
+                    style="background: #ddd; color: #333; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function viewSubmission(id, email, subject, message) {
+    document.getElementById('modalEmail').textContent = email;
+    document.getElementById('modalSubject').textContent = subject;
+    document.getElementById('modalMessage').textContent = message;
+    document.getElementById('viewModal').style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('viewModal').style.display = 'none';
+}
+
+function markResponded(formId) {
+    const notes = prompt('Add admin notes (optional):');
+    if (notes !== null) {
+        fetch(`/api/admin/contact/${formId}/mark-responded`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({admin_notes: notes || ''})
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                alert('✓ Marked as responded');
+                location.reload();
+            } else {
+                alert('✗ Error: ' + data.error);
+            }
+        })
+        .catch(err => alert('✗ Error: ' + err));
+    }
+}
+
+function deleteSubmission(formId, email) {
+    if (confirm(`Are you sure you want to delete submission from ${email}?`)) {
+        fetch(`/api/admin/contact/${formId}/delete`, {
+            method: 'DELETE'
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                alert('✓ Submission deleted');
+                location.reload();
+            } else {
+                alert('✗ Error: ' + data.error);
+            }
+        })
+        .catch(err => alert('✗ Error: ' + err));
+    }
+}
+
+function exportToCSV() {
+    const table = document.querySelector('table');
+    if (!table) {
+        alert('No data to export');
+        return;
+    }
+    
+    let csv = 'Email,Subject,Date,Status,Message\n';
+    const rows = table.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+        const email = row.cells[0].textContent.trim();
+        const subject = row.cells[1].textContent.trim();
+        const date = row.cells[2].textContent.trim();
+        const status = row.cells[3].textContent.trim();
+        csv += `"${email}","${subject}","${date}","${status}"\n`;
+    });
+    
+    const link = document.createElement('a');
+    link.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+    link.download = `contact_submissions_${new Date().toISOString().split('T')[0]}.csv`;
+    link.click();
+}
+
+// Close modal when clicking outside
+document.getElementById('viewModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeModal();
+    }
+});
+</script>
+
+<style>
+.btn:hover {
+    opacity: 0.8;
+}
+
+table tbody tr:hover {
+    background-color: #f9f9f9;
+}
+</style>
+{% endblock %}

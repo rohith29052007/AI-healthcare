@@ -48,6 +48,15 @@ profiles/
 
 # Exclude documentation files
 *.md
+
+# Environment variables (secrets)
+.env
+.env.local
+.env.*.local
+
+# Large model files (too big for GitHub)
+models/trained_models.joblib
+*.joblib
 !README.md
 
 # Keep trained models for production

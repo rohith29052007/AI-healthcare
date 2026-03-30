@@ -7,8 +7,14 @@ import numpy as np
 import pandas as pd
 import joblib
 import os
+import sys
 from pathlib import Path
-from recommendations import get_disease_solutions
+
+# Handle imports for both direct execution and module import
+try:
+    from recommendations import get_disease_solutions
+except ImportError:
+    from .recommendations import get_disease_solutions
 
 
 class DiseasePredictor:

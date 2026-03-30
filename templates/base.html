@@ -453,9 +453,16 @@
             <ul>
                 <li><a href="/">Home</a></li>
                 <li><a href="/general_predict">Prediction</a></li>
+                <li><a href="/voice_assistant">🎤 Voice</a></li>
                 <li><a href="/personal_predict">My Health</a></li>
                 <li><a href="/about">About</a></li>
                 <li><a href="/contact">Contact</a></li>
+                <li id="auth-link" style="display: none;">
+                    <a href="/login" style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">🔐 Login</a>
+                </li>
+                <li id="logout-link" style="display: none;">
+                    <a href="#" style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;" onclick="logout(event); return false;">👤 <span id="user-name">User</span> (Logout)</a>
+                </li>
             </ul>
         </nav>
     </header>
@@ -489,6 +496,53 @@
         // Format disease name
         function formatDiseaseName(name) {
             return name.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        // Check authentication status on page load
+        async function checkAuthStatus() {
+            try {
+                const response = await apiCall('/api/auth/check', 'GET');
+                if (response.success) {
+                    const authLink = document.getElementById('auth-link');
+                    const logoutLink = document.getElementById('logout-link');
+                    
+                    if (response.authenticated) {
+                        // User is logged in
+                        if (authLink) authLink.style.display = 'none';
+                        if (logoutLink) {
+                            logoutLink.style.display = 'inline-block';
+                            document.getElementById('user-name').textContent = response.user.fullname;
+                        }
+                    } else {
+                        // User is not logged in
+                        if (authLink) authLink.style.display = 'inline-block';
+                        if (logoutLink) logoutLink.style.display = 'none';
+                    }
+                }
+            } catch (error) {
+                console.log('Auth check failed:', error);
+            }
+        }
+
+        // Logout function
+        async function logout(event) {
+            event.preventDefault();
+            try {
+                const response = await apiCall('/api/auth/logout', 'POST');
+                if (response.success) {
+                    alert('✓ Logged out successfully');
+                    window.location.href = '/';
+                }
+            } catch (error) {
+                alert('Failed to logout');
+            }
+        }
+
+        // Check auth status when page loads
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', checkAuthStatus);
+        } else {
+            checkAuthStatus();
         }
     </script>
     {% block extra_js %}{% endblock %}

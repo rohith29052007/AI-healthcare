@@ -1,0 +1,566 @@
+{% extends "base.html" %}
+
+{% block title %}Voice Assistant - AI Healthcare{% endblock %}
+
+{% block content %}
+<section class="section">
+    <h1>🎤 Voice Assistant</h1>
+    <p class="subtitle">Speak your symptoms and get instant AI predictions</p>
+
+    <!-- Voice Input Section -->
+    <div id="inputSection" style="background: #f0f4f8; padding: 30px; border-radius: 8px; margin: 30px 0;">
+        <h3 style="margin-bottom: 30px; text-align: center;">Voice Input</h3>
+        
+        <div style="text-align: center; margin-bottom: 30px;">
+            <div id="voiceButton" class="btn btn-primary" 
+                 style="width: 150px; height: 150px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 50px; color: white; transition: all 0.3s ease; background-color: #0066cc;"
+                 title="Click to start recording">
+                🎤
+            </div>
+            <p style="margin-top: 15px; color: #666;">
+                <small id="recordingStatus">Ready to listen...</small>
+            </p>
+        </div>
+
+        <!-- Recognized Text Display -->
+        <div style="margin-bottom: 20px;">
+            <label style="font-weight: bold; display: block; margin-bottom: 10px;">You said:</label>
+            <div id="recognizedText" style="min-height: 80px; background-color: white; border: 2px dashed #ccc; padding: 15px; border-radius: 4px;">
+                <p style="color: #999; margin: 0;">Your speech will appear here...</p>
+            </div>
+        </div>
+
+        <!-- Manual Text Input Alternative -->
+        <div style="margin-bottom: 20px;">
+            <label for="symptomInput" style="font-weight: bold; display: block; margin-bottom: 10px;">Or type your symptoms:</label>
+            <textarea id="symptomInput" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 14px;" rows="3" placeholder="Example: I have fever and headache"></textarea>
+        </div>
+
+        <!-- Submit Button -->
+        <div style="text-align: center;">
+            <button id="analyzeBtn" class="btn btn-primary" onclick="analyzeSymptons()" style="padding: 12px 40px; font-size: 16px;">
+                🔍 Analyze Symptoms
+            </button>
+        </div>
+    </div>
+
+    <!-- Health Tip Section -->
+    <div style="background: #f0f4f8; padding: 30px; border-radius: 8px; margin: 30px 0; border-left: 4px solid #0099ff;">
+        <h3 style="margin-bottom: 20px;">💡 Daily Health Tip</h3>
+        <p id="healthTip" style="color: #666; margin-bottom: 20px; font-size: 16px;">Click the button below for a daily health tip...</p>
+        <button class="btn btn-secondary" onclick="getHealthTip()" style="padding: 10px 25px;">
+            Get Health Tip
+        </button>
+        <button id="playTipBtn" class="btn btn-secondary" onclick="playHealthTipAudio()" style="padding: 10px 25px; display: none;">
+            🔊 Listen
+        </button>
+    </div>
+
+    <!-- Results Section (Hidden initially) -->
+    <div id="resultsSection" style="display: none;">
+        <!-- Prediction Results -->
+        <h3 style="margin-bottom: 30px; margin-top: 40px;">📊 Prediction Results</h3>
+
+        <!-- Recognized Symptoms -->
+        <div style="margin-bottom: 30px;">
+            <h4 style="color: #0066cc; margin-bottom: 15px;">Recognized Symptoms:</h4>
+            <div id="recognizedSymptoms" style="display: flex; flex-wrap: wrap; gap: 10px;">
+                <!-- Symptoms will appear here -->
+            </div>
+        </div>
+
+        <!-- Prediction -->
+        <div style="background: #fffbf0; border-left: 4px solid #ff9800; padding: 25px; border-radius: 4px; margin-bottom: 30px;">
+            <h4 style="color: #0066cc; margin-bottom: 20px;">Predicted Condition</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div>
+                    <p style="color: #666; margin-bottom: 10px;">Disease:</p>
+                    <h3 id="predictedDisease" style="color: #0066cc; margin: 0;">-</h3>
+                </div>
+                <div>
+                    <p style="color: #666; margin-bottom: 10px;">Confidence:</p>
+                    <div style="background: #e0e0e0; height: 30px; border-radius: 4px; overflow: hidden;">
+                        <div id="confidenceBar" style="background-color: #4caf50; width: 0%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; transition: width 0.3s;">
+                            <span id="confidenceText">0%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Voice Response -->
+        <div style="margin-bottom: 30px;">
+            <h4 style="color: #0066cc; margin-bottom: 15px;">AI Assistant Response:</h4>
+            <p id="voiceResponse" style="background: #f5f5f5; padding: 20px; border-radius: 4px; border-left: 4px solid #0066cc; color: #333; line-height: 1.6;">
+                <!-- Response will appear here -->
+            </p>
+            <button id="playResponseBtn" class="btn btn-secondary" onclick="playVoiceResponse()" style="padding: 10px 25px; margin-top: 15px;">
+                🔊 Listen to Response
+            </button>
+        </div>
+
+        <!-- Top 3 Predictions -->
+        <div style="margin-bottom: 30px;">
+            <h4 style="color: #0066cc; margin-bottom: 20px;">Top 3 Possible Conditions:</h4>
+            <div id="top3Predictions" style="display: flex; flex-direction: column; gap: 15px;">
+                <!-- Top 3 will appear here -->
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div style="margin-bottom: 30px;">
+            <h4 style="color: #0066cc; margin-bottom: 20px;">💊 Treatment & Recommendations</h4>
+            <div id="recommendations" style="display: flex; flex-direction: column; gap: 20px;">
+                <!-- Recommendations will appear here -->
+            </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div style="background: #ffebee; border-left: 4px solid #f44336; padding: 20px; border-radius: 4px; margin-top: 30px;">
+            <h4 style="color: #c62828; margin-bottom: 10px;">⚠ Medical Disclaimer</h4>
+            <p style="color: #c62828; margin: 0;">
+                This AI prediction is for informational purposes only and should not be considered as medical advice. 
+                Always consult with a qualified healthcare professional for accurate diagnosis and treatment.
+            </p>
+        </div>
+
+        <!-- New Prediction Button -->
+        <div style="text-align: center; margin-top: 40px;">
+            <button class="btn btn-secondary" onclick="resetForm()" style="padding: 12px 40px; font-size: 16px;">
+                New Prediction
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loadingSpinner" style="display: none; text-align: center; margin: 40px 0;">
+        <p style="color: #666; font-size: 18px;">⏳ Analyzing your symptoms...</p>
+    </div>
+
+    <!-- Messages -->
+    <div id="errorAlert" style="display: none; background-color: #ffebee; border-left: 4px solid #f44336; padding: 15px; margin-bottom: 20px; border-radius: 4px; margin-top: 20px;">
+        <p style="color: #c62828; margin: 0;"><strong>⚠ <span id="errorMessage"></span></strong></p>
+    </div>
+
+    <div id="successAlert" style="display: none; background-color: #e8f5e9; border-left: 4px solid #4caf50; padding: 15px; margin-bottom: 20px; border-radius: 4px; margin-top: 20px;">
+        <p style="color: #2e7d32; margin: 0;"><strong>✓ <span id="successMessage"></span></strong></p>
+    </div>
+</section>
+
+<!-- Audio element for playing responses -->
+<audio id="audioPlayer"></audio>
+
+<script>
+    // Web Speech API
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    let recognizedText = '';
+    let currentAudioFile = null;
+    let currentTipAudio = null;
+
+    // Configure recognition
+    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.lang = 'en-US';
+
+    const voiceButton = document.getElementById('voiceButton');
+    const recordingStatus = document.getElementById('recordingStatus');
+    const recognizedTextDiv = document.getElementById('recognizedText');
+    const symptomInput = document.getElementById('symptomInput');
+
+    // Voice Button Click
+    voiceButton.addEventListener('click', () => {
+        if (recognition.running) {
+            recognition.stop();
+        } else {
+            recognizedText = '';
+            recognizedTextDiv.innerHTML = '<p style="color: #999; margin: 0;">Listening...</p>';
+            voiceButton.style.backgroundColor = '#ff6b6b';
+            voiceButton.style.transform = 'scale(1.1)';
+            recordingStatus.textContent = 'Listening...';
+            recognition.start();
+        }
+    });
+
+    // Recognition Results
+    recognition.addEventListener('result', (event) => {
+        let interim_transcript = '';
+        
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+            const transcript = event.results[i][0].transcript;
+            
+            if (event.results[i].isFinal) {
+                recognizedText += transcript + ' ';
+            } else {
+                interim_transcript += transcript;
+            }
+        }
+        
+        const displayText = recognizedText + interim_transcript;
+        if (displayText.trim()) {
+            recognizedTextDiv.innerHTML = `<p style="margin: 0; color: #333;"><i style="color: #4caf50;">✓</i> ${displayText}</p>`;
+        }
+    });
+
+    // Recognition End
+    recognition.addEventListener('end', () => {
+        voiceButton.style.backgroundColor = '#0066cc';
+        voiceButton.style.transform = 'scale(1)';
+        recordingStatus.textContent = 'Stopped';
+        if (recognizedText.trim()) {
+            symptomInput.value = recognizedText.trim();
+        }
+    });
+
+    // Recognition Error
+    recognition.addEventListener('error', (event) => {
+        console.error('Speech recognition error:', event.error);
+        showError(`Speech recognition error: ${event.error}`);
+        voiceButton.style.backgroundColor = '#0066cc';
+        voiceButton.style.transform = 'scale(1)';
+        recordingStatus.textContent = 'Error occurred';
+    });
+
+    // Analyze Symptoms
+    function analyzeSymptons() {
+        const symptoms = symptomInput.value.trim();
+        
+        if (!symptoms) {
+            showError('Please speak or type your symptoms');
+            return;
+        }
+
+        showLoading(true);
+        
+        fetch('/api/voice/predict', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                symptoms: symptoms
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            showLoading(false);
+            
+            if (data.success) {
+                displayResults(data);
+            } else {
+                showError(data.error || 'Failed to process symptoms');
+            }
+        })
+        .catch(error => {
+            showLoading(false);
+            console.error('Error:', error);
+            showError('Error processing your request');
+        });
+    }
+
+    // Display Results
+    function displayResults(data) {
+        // Show results section
+        document.getElementById('resultsSection').style.display = 'block';
+
+        // Display recognized symptoms
+        const symptomsDiv = document.getElementById('recognizedSymptoms');
+        symptomsDiv.innerHTML = data.recognized_symptoms.map(symptom => 
+            `<span style="display: inline-block; background-color: #2196F3; color: white; padding: 5px 12px; border-radius: 20px; margin-right: 8px; margin-bottom: 8px; font-size: 13px;">${symptom.replace(/_/g, ' ').toUpperCase()}</span>`
+        ).join('');
+
+        // Display prediction
+        document.getElementById('predictedDisease').textContent = data.predicted_disease.toUpperCase();
+        const confidence = data.confidence;
+        document.getElementById('confidenceBar').style.width = confidence + '%';
+        document.getElementById('confidenceText').textContent = confidence.toFixed(1) + '%';
+
+        // Display voice response
+        document.getElementById('voiceResponse').textContent = data.voice_response;
+        currentAudioFile = data.audio_file;
+
+        // Display top 3
+        const top3Div = document.getElementById('top3Predictions');
+        top3Div.innerHTML = data.top_3.map((item, index) => `
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 4px; border-left: 4px solid #2196F3; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <h5 style="margin: 0; color: #0066cc;">${index + 1}. ${item.disease}</h5>
+                    <span style="background-color: #2196F3; color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold;">${item.probability.toFixed(1)}%</span>
+                </div>
+                <div style="background: #e0e0e0; height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div style="background-color: #2196F3; width: ${item.probability}%; height: 100%;"></div>
+                </div>
+            </div>
+        `).join('');
+
+        // Display recommendations
+        displayRecommendations(data.solutions);
+    }
+
+    // Display Recommendations
+    function displayRecommendations(solutions) {
+        const recDiv = document.getElementById('recommendations');
+        let html = '';
+
+        const recommendationColors = {
+            'symptoms': '#2196F3',
+            'treatments': '#FF9800',
+            'home_remedies': '#4CAF50',
+            'medications': '#F44336',
+            'when_to_see_doctor': '#F44336',
+            'prevention': '#0066cc',
+            'description': '#757575'
+        };
+
+        const recommendationTitles = {
+            'symptoms': 'Common Symptoms',
+            'treatments': 'Recommended Treatments',
+            'home_remedies': 'Home Remedies',
+            'medications': 'Suggested Medications',
+            'when_to_see_doctor': '⚠️ When to See Doctor',
+            'prevention': 'Prevention Tips',
+            'description': 'Description'
+        };
+
+        if (solutions && Object.keys(solutions).length > 0) {
+            // Add description if available
+            if (solutions.description) {
+                html += `
+                    <div style="background: #e3f2fd; border-left: 4px solid #2196F3; padding: 20px; border-radius: 4px; margin-bottom: 20px;">
+                        <p style="color: #1565c0; margin: 0; font-size: 15px; line-height: 1.6;">
+                            <strong>About This Condition:</strong><br>${solutions.description}
+                        </p>
+                    </div>
+                `;
+            }
+
+            // Add each recommendation category
+            for (const [category, items] of Object.entries(solutions)) {
+                if (category === 'description') continue;
+                
+                if (Array.isArray(items) && items.length > 0) {
+                    const color = recommendationColors[category] || '#0066cc';
+                    const title = recommendationTitles[category] || category.replace(/_/g, ' ').toUpperCase();
+                    
+                    html += `
+                        <div style="background: #f5f5f5; border-left: 4px solid ${color}; border-radius: 4px; padding: 20px; margin-bottom: 20px;">
+                            <h5 style="color: ${color}; margin-bottom: 15px; margin-top: 0;">
+                                ${title}
+                            </h5>
+                            <ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.8; color: #333;">
+                                ${items.map(item => `<li style="margin-bottom: 10px;">${item}</li>`).join('')}
+                            </ul>
+                        </div>
+                    `;
+                }
+            }
+
+            // Add Audio Replay Button
+            html += `
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="speakRecommendations()" style="padding: 10px 30px;">
+                        🔊 Speak Recommendations
+                    </button>
+                </div>
+            `;
+        } else {
+            html = '<div style="background: #fff3e0; border-left: 4px solid #FF9800; padding: 20px; border-radius: 4px;"><p style="color: #E65100; margin: 0;">Consult with a healthcare professional for detailed recommendations.</p></div>';
+        }
+
+        recDiv.innerHTML = html;
+    }
+
+    // Text-to-Speech for Recommendations
+    function speakRecommendations() {
+        const recDiv = document.getElementById('recommendations');
+        
+        // Clone the div and remove the button to exclude "Speak Recommendations" text
+        const clone = recDiv.cloneNode(true);
+        const button = clone.querySelector('button');
+        if (button) {
+            button.remove();
+        }
+        
+        const text = clone.innerText;
+        
+        if ('speechSynthesis' in window) {
+            speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+            
+            speechSynthesis.speak(utterance);
+            showSuccess('🔊 AI is speaking recommendations...');
+        } else {
+            showError('Speech synthesis not supported in your browser');
+        }
+    }
+
+    // Play Voice Response
+    function playVoiceResponse() {
+        const responseText = document.getElementById('voiceResponse').textContent;
+        
+        if (!responseText || responseText.trim() === '') {
+            showError('No response text available');
+            return;
+        }
+
+        if ('speechSynthesis' in window) {
+            speechSynthesis.cancel();
+            
+            const utterance = new SpeechSynthesisUtterance(responseText);
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+            
+            speechSynthesis.speak(utterance);
+            showSuccess('🔊 AI is responding...');
+        } else {
+            showError('Speech synthesis not supported in your browser');
+        }
+    }
+
+    // Get Health Tip
+    function getHealthTip() {
+        fetch('/api/voice/health_tip')
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('healthTip').textContent = data.tip;
+                    currentTipAudio = data.audio_file;
+                    document.getElementById('playTipBtn').style.display = 'inline-block';
+                    showSuccess('Health tip loaded!');
+                } else {
+                    showError(data.error || 'Failed to fetch health tip');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                showError('Error fetching health tip');
+            });
+    }
+
+    // Play Health Tip Audio
+    function playHealthTipAudio() {
+        if (currentTipAudio) {
+            playAudio(currentTipAudio);
+        }
+    }
+
+    // Play Audio Helper
+    function playAudio(filePath) {
+        const audio = document.getElementById('audioPlayer');
+        audio.src = filePath;
+        audio.play().catch(error => {
+            console.error('Error playing audio:', error);
+            showError('Could not play audio');
+        });
+    }
+
+    // Show Loading
+    function showLoading(show) {
+        document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+        document.getElementById('analyzeBtn').disabled = show;
+    }
+
+    // Show Error
+    function showError(message) {
+        const alert = document.getElementById('errorAlert');
+        document.getElementById('errorMessage').textContent = message;
+        alert.style.display = 'block';
+        setTimeout(() => {
+            alert.style.display = 'none';
+        }, 5000);
+    }
+
+    // Show Success
+    function showSuccess(message) {
+        const alert = document.getElementById('successAlert');
+        document.getElementById('successMessage').textContent = message;
+        alert.style.display = 'block';
+        setTimeout(() => {
+            alert.style.display = 'none';
+        }, 3000);
+    }
+
+    // Reset Form
+    function resetForm() {
+        symptomInput.value = '';
+        recognizedTextDiv.innerHTML = '<p style="color: #999; margin: 0;">Your speech will appear here...</p>';
+        document.getElementById('resultsSection').style.display = 'none';
+    }
+
+    // Check Web Speech API support
+    if (!SpeechRecognition) {
+        voiceButton.disabled = true;
+        showError('Speech Recognition not supported. Please use Chrome, Edge, or Firefox.');
+    }
+</script>
+
+<style>
+    /* Voice Button Animation */
+    #voiceButton {
+        animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(0, 102, 204, 0.7);
+        }
+        70% {
+            box-shadow: 0 0 0 20px rgba(0, 102, 204, 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 rgba(0, 102, 204, 0);
+        }
+    }
+
+    #voiceButton:hover {
+        background-color: #0052a3 !important;
+    }
+
+    .btn {
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+
+    .btn-primary {
+        background-color: #0066cc;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background-color: #0052a3;
+    }
+
+    .btn-secondary {
+        background-color: #666;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background-color: #444;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 10px;
+        font-family: inherit;
+    }
+
+    input:focus,
+    textarea:focus {
+        outline: none;
+        border-color: #0066cc;
+        box-shadow: 0 0 5px rgba(0, 102, 204, 0.3);
+    }
+</style>
+{% endblock %}

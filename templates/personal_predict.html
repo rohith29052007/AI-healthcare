@@ -3,9 +3,24 @@
 {% block title %}My Health - AI Healthcare Assistant{% endblock %}
 
 {% block content %}
-<section class="section">
-    <h1>👤 My Health Profile</h1>
-    <p class="subtitle">Create or load your personal health profile for personalized predictions</p>
+
+<!-- Authentication Check -->
+<div id="auth-required" style="display: none; margin-bottom: 20px;">
+    <div style="background: #fff3cd; border-left: 4px solid #ffc107; padding: 20px; border-radius: 5px;">
+        <h2 style="color: #856404; margin-top: 0;">🔐 Login Required for My Health</h2>
+        <p style="color: #856404; margin: 10px 0;">
+            Your personal health profiles are private and secure. Please login or create an account to access your health records.
+        </p>
+        <div style="margin-top: 20px; display: flex; gap: 15px; flex-wrap: wrap;">
+            <a href="/login" class="btn btn-primary" style="text-decoration: none; display: inline-block;">🔓 Login to My Health</a>
+            <a href="/signup" class="btn btn-secondary" style="text-decoration: none; display: inline-block;">✨ Create New Account</a>
+        </div>
+    </div>
+</div>
+
+<section class="section" id="profile-content" style="display: none;">
+    <h1>👤 My Health - Personal Health Profiles</h1>
+    <p class="subtitle">Your personal health profiles and medical history are encrypted and private</p>
 
     {% if error %}
     <div style="background-color: #ffebee; border-left: 4px solid #f44336; padding: 15px; margin-bottom: 20px; border-radius: 4px;">
@@ -13,103 +28,153 @@
     </div>
     {% endif %}
 
-    <!-- Profile Selection/Creation -->
-    <div id="profile-section">
-        {% if profiles %}
-        <h3>Load Existing Profile</h3>
-        <div style="margin-bottom: 30px;">
-            {% for profile in profiles %}
-            <button class="btn btn-secondary" onclick="loadProfile('{{ profile.replace('.json', '') }}')" style="margin: 5px;">
-                {{ profile.replace('profile_', '').replace('.json', '').title() }}
-            </button>
-            {% endfor %}
-        </div>
-        <hr style="margin: 30px 0;">
-        {% endif %}
-
-        <h3>Create New Profile</h3>
-        <form id="profile-form" style="max-width: 500px;">
-            <div class="form-group">
-                <label for="name">Full Name *</label>
-                <input type="text" id="name" name="name" required placeholder="Enter your full name">
-            </div>
-
-            <div class="form-group">
-                <label for="age">Age *</label>
-                <input type="number" id="age" name="age" required placeholder="Enter your age" min="1" max="150">
-            </div>
-
-            <div class="form-group">
-                <label for="diseases">Previous Diseases (comma-separated)</label>
-                <textarea id="diseases" name="diseases" placeholder="E.g., diabetes, hypertension, asthma" rows="3"></textarea>
-            </div>
-
-            <button type="button" class="btn btn-primary" onclick="createProfile()">
-                Create Profile
-            </button>
-        </form>
-    </div>
-
-    <!-- Prediction Section (shown after profile is selected) -->
-    <div id="prediction-section" style="display: none; margin-top: 40px;">
-        <div id="profile-info" style="background: #e8f0ff; padding: 20px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #0066cc;">
-        </div>
-
-        <!-- Duration Selection -->
-        <h3 style="margin-top: 30px; margin-bottom: 15px;">How long have you had these symptoms?</h3>
-        <div class="duration-options">
-            <div class="duration-option">
-                <input type="radio" id="duration-1-2" name="duration" value="1-2" checked>
-                <label for="duration-1-2">Less than 3 days (1-2 days)</label>
-            </div>
-            <div class="duration-option">
-                <input type="radio" id="duration-3-7" name="duration" value="3-7">
-                <label for="duration-3-7">3-7 days (1 week)</label>
-            </div>
-            <div class="duration-option">
-                <input type="radio" id="duration-1-2w" name="duration" value="1-2w">
-                <label for="duration-1-2w">1-2 weeks</label>
-            </div>
-            <div class="duration-option">
-                <input type="radio" id="duration-2-4w" name="duration" value="2-4w">
-                <label for="duration-2-4w">2-4 weeks</label>
-            </div>
-            <div class="duration-option">
-                <input type="radio" id="duration-4plus" name="duration" value="4+w">
-                <label for="duration-4plus">More than 4 weeks</label>
-            </div>
-        </div>
-
-        <!-- Symptom Search & Selection -->
-        <h3 style="margin-top: 30px; margin-bottom: 15px;">Select Your Symptoms</h3>
-        
-        <div class="symptom-search">
-            <input 
-                type="text" 
-                id="symptom-search" 
-                class="search-input" 
-                placeholder="Search symptoms..."
-                autocomplete="off"
-            >
-            <div id="search-results" class="search-results"></div>
-        </div>
-
-        <div id="selected-symptoms" class="symptoms-grid"></div>
-
-        <!-- Buttons -->
-        <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap;">
-            <button class="btn btn-danger" onclick="changeProfile()">Change Profile</button>
-            <button id="clear-btn" class="btn btn-danger" onclick="clearSymptoms()">Clear All</button>
-            <button id="predict-btn" class="btn btn-secondary" onclick="makePrediction()">Predict & Save</button>
-        </div>
-    </div>
-
-    <!-- Results Section -->
-    <div id="results-section" style="display: none; margin-top: 40px;">
-        <div id="results-content"></div>
-        <button class="btn btn-secondary" onclick="resetForm()" style="margin-top: 30px;">
-            New Prediction
+    <!-- Navigation Tabs -->
+    <div style="display: flex; gap: 10px; margin-bottom: 30px; border-bottom: 2px solid #e0e0e0; padding-bottom: 15px;">
+        <button class="tab-button" onclick="switchTab('history')" style="padding: 10px 20px; background: #0066cc; color: white; border: none; border-radius: 4px 4px 0 0; cursor: pointer; font-weight: 500;">
+            📋 Prediction History
         </button>
+        <button class="tab-button" onclick="switchTab('new-prediction')" style="padding: 10px 20px; background: #e0e0e0; color: #333; border: none; border-radius: 4px 4px 0 0; cursor: pointer; font-weight: 500;">
+            ➕ New Prediction
+        </button>
+    </div>
+
+    <!-- History Tab -->
+    <div id="history-tab" style="display: block;">
+        <h2>📊 Your Prediction History</h2>
+        
+        <!-- Stats Section -->
+        <div id="stats-section" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+            <div style="background: #e8f4f8; padding: 20px; border-radius: 8px; border-left: 4px solid #0066cc;">
+                <div style="font-size: 24px; font-weight: bold; color: #0066cc;" id="stat-total">0</div>
+                <div style="color: #666; font-size: 14px;">Total Predictions</div>
+            </div>
+            <div style="background: #f0f8f0; padding: 20px; border-radius: 8px; border-left: 4px solid #228b22;">
+                <div style="font-size: 24px; font-weight: bold; color: #228b22;" id="stat-avg-confidence">0%</div>
+                <div style="color: #666; font-size: 14px;">Average Confidence</div>
+            </div>
+            <div style="background: #fff0f0; padding: 20px; border-radius: 8px; border-left: 4px solid #dc143c;">
+                <div style="font-size: 18px; font-weight: bold; color: #dc143c;" id="stat-common-disease">N/A</div>
+                <div style="color: #666; font-size: 14px;">Most Common</div>
+            </div>
+        </div>
+
+        <!-- Predictions List -->
+        <div id="predictions-container" style="display: none;">
+            <div id="predictions-list" style="display: flex; flex-direction: column; gap: 15px;">
+            </div>
+        </div>
+
+        <!-- No Predictions Message -->
+        <div id="no-predictions-message" style="text-align: center; padding: 40px; background: #f5f5f5; border-radius: 8px;">
+            <p style="font-size: 18px; color: #666; margin: 10px 0;">
+                📭 No predictions yet
+            </p>
+            <p style="color: #999; margin: 10px 0;">Start by making your first prediction to see your history here.</p>
+            <button class="btn btn-primary" onclick="switchTab('new-prediction')" style="margin-top: 15px;">
+                Make Your First Prediction
+            </button>
+        </div>
+
+        <!-- Loading Message -->
+        <div id="predictions-loading" style="text-align: center; padding: 20px; display: none;">
+            <p>Loading your predictions...</p>
+        </div>
+    </div>
+
+    <!-- New Prediction Tab -->
+    <div id="new-prediction-tab" style="display: none;">
+        <!-- Profile Selection/Creation -->
+        <div id="profile-section">
+            <h3>Load Existing Profile</h3>
+            <div id="profileList" style="margin-bottom: 30px;">
+                <!-- Profiles will be loaded here dynamically by JavaScript -->
+            </div>
+            <hr style="margin: 30px 0;">
+
+            <h3>Create New Profile</h3>
+            <form id="profile-form" style="max-width: 500px;">
+                <div class="form-group">
+                    <label for="name">Full Name *</label>
+                    <input type="text" id="name" name="name" required placeholder="Enter your full name">
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age *</label>
+                    <input type="number" id="age" name="age" required placeholder="Enter your age" min="1" max="150">
+                </div>
+
+                <div class="form-group">
+                    <label for="diseases">Previous Diseases (comma-separated)</label>
+                    <textarea id="diseases" name="diseases" placeholder="E.g., diabetes, hypertension, asthma" rows="3"></textarea>
+                </div>
+
+                <button type="button" class="btn btn-primary" onclick="createProfile()">
+                    Create Profile
+                </button>
+            </form>
+        </div>
+
+        <!-- Prediction Section (shown after profile is selected) -->
+        <div id="prediction-section" style="display: none; margin-top: 40px;">
+            <div id="profile-info" style="background: #e8f0ff; padding: 20px; border-radius: 5px; margin-bottom: 20px; border-left: 4px solid #0066cc;">
+            </div>
+
+            <!-- Duration Selection -->
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">How long have you had these symptoms?</h3>
+            <div class="duration-options">
+                <div class="duration-option">
+                    <input type="radio" id="duration-1-2" name="duration" value="1-2" checked>
+                    <label for="duration-1-2">Less than 3 days (1-2 days)</label>
+                </div>
+                <div class="duration-option">
+                    <input type="radio" id="duration-3-7" name="duration" value="3-7">
+                    <label for="duration-3-7">3-7 days (1 week)</label>
+                </div>
+                <div class="duration-option">
+                    <input type="radio" id="duration-1-2w" name="duration" value="1-2w">
+                    <label for="duration-1-2w">1-2 weeks</label>
+                </div>
+                <div class="duration-option">
+                    <input type="radio" id="duration-2-4w" name="duration" value="2-4w">
+                    <label for="duration-2-4w">2-4 weeks</label>
+                </div>
+                <div class="duration-option">
+                    <input type="radio" id="duration-4plus" name="duration" value="4+w">
+                    <label for="duration-4plus">More than 4 weeks</label>
+                </div>
+            </div>
+
+            <!-- Symptom Search & Selection -->
+            <h3 style="margin-top: 30px; margin-bottom: 15px;">Select Your Symptoms</h3>
+            
+            <div class="symptom-search">
+                <input 
+                    type="text" 
+                    id="symptom-search" 
+                    class="search-input" 
+                    placeholder="Search symptoms..."
+                    autocomplete="off"
+                >
+                <div id="search-results" class="search-results"></div>
+            </div>
+
+            <div id="selected-symptoms" class="symptoms-grid"></div>
+
+            <!-- Buttons -->
+            <div style="margin-top: 30px; display: flex; gap: 15px; flex-wrap: wrap;">
+                <button class="btn btn-danger" onclick="changeProfile()">Change Profile</button>
+                <button id="clear-btn" class="btn btn-danger" onclick="clearSymptoms()">Clear All</button>
+                <button id="predict-btn" class="btn btn-secondary" onclick="makePrediction()">Predict & Save</button>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div id="results-section" style="display: none; margin-top: 40px;">
+            <div id="results-content"></div>
+            <button class="btn btn-secondary" onclick="resetForm()" style="margin-top: 30px;">
+                New Prediction
+            </button>
+        </div>
     </div>
 </section>
 
@@ -117,11 +182,312 @@
 let allSymptoms = {{ symptoms | tojson }};
 let selectedSymptoms = {};
 let currentProfile = null;
+let currentUser = null;
+let currentTab = 'history';
 
 // Initialize
 document.addEventListener('DOMContentLoaded', function() {
+    checkAuthAndLoad();
     setupSymptomSearch();
 });
+
+// Check authentication and load predictions
+async function checkAuthAndLoad() {
+    try {
+        const response = await apiCall('/api/auth/check', 'GET');
+        if (response.success && response.authenticated) {
+            currentUser = response.user;
+            document.getElementById('auth-required').style.display = 'none';
+            document.getElementById('profile-content').style.display = 'block';
+            
+            // Clear any cached profiles from other users
+            localStorage.removeItem('currentProfile');
+            sessionStorage.clear();
+            
+            // Load only this user's predictions from Supabase
+            loadPredictionHistory();
+            
+            // Load user-specific available profiles
+            loadAvailableProfiles();
+        } else {
+            document.getElementById('auth-required').style.display = 'block';
+            document.getElementById('profile-content').style.display = 'none';
+        }
+    } catch (error) {
+        console.error('Auth check error:', error);
+        document.getElementById('auth-required').style.display = 'block';
+        document.getElementById('profile-content').style.display = 'none';
+    }
+}
+
+async function loadAvailableProfiles() {
+    try {
+        const response = await apiCall('/profile/list', 'GET');
+        if (response.success) {
+            const profiles = response.profiles;
+            const container = document.getElementById('profileList');
+            
+            if (container && profiles.length > 0) {
+                container.innerHTML = '<h3>Your Profiles:</h3>' + 
+                    profiles.map(p => 
+                        `<button class="profile-btn" style="background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%); color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; margin: 8px 8px 8px 0; box-shadow: 0 2px 6px rgba(0,102,204,0.3); transition: all 0.3s ease;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,102,204,0.5)'" onmouseout="this.style.boxShadow='0 2px 6px rgba(0,102,204,0.3)'" onclick="selectProfile('${p}')">${p}</button>`
+                    ).join('');
+            } else if (container) {
+                container.innerHTML = '<p>No profiles yet. Create one below.</p>';
+            }
+        }
+    } catch (error) {
+        console.error('Error loading profiles:', error);
+    }
+}
+
+async function selectProfile(profileName) {
+    try {
+        const response = await apiCall(`/profile/load/${profileName}`, 'GET');
+        if (response.success) {
+            currentProfile = response.profile;
+            sessionStorage.setItem(`profile_${currentUser.email}`, JSON.stringify(currentProfile));
+            showPredictionSection();
+            alert('Profile loaded: ' + profileName);
+        } else {
+            alert('Error: ' + response.error);
+        }
+    } catch (error) {
+        console.error('Profile load error:', error);
+        alert('Failed to load profile');
+    }
+}
+
+// Load prediction history from Supabase for current user only
+async function loadPredictionHistory() {
+    try {
+        console.log('loadPredictionHistory called');
+        
+        // Verify user is still logged in
+        if (!currentUser || !currentUser.email) {
+            console.error('No user logged in');
+            document.getElementById('auth-required').style.display = 'block';
+            document.getElementById('profile-content').style.display = 'none';
+            return;
+        }
+        
+        console.log('Current user email:', currentUser.email);
+        
+        document.getElementById('predictions-loading').style.display = 'block';
+        document.getElementById('predictions-container').style.display = 'none';
+        document.getElementById('no-predictions-message').style.display = 'none';
+        
+        // Fetch predictions for CURRENT user only
+        console.log('Calling /api/predictions API...');
+        const response = await apiCall('/api/predictions?limit=100', 'GET');
+        
+        console.log('API response:', response);
+        
+        if (response.success && response.data && response.data.length > 0) {
+            console.log('Total predictions from API:', response.data.length);
+            
+            // Verify all predictions belong to current user
+            const userPredictions = response.data.filter(p => p.email === currentUser.email);
+            console.log('Filtered predictions for user:', userPredictions.length);
+            console.log('Filtered predictions:', userPredictions);
+            
+            document.getElementById('predictions-loading').style.display = 'none';
+            document.getElementById('predictions-container').style.display = 'block';
+            
+            if (userPredictions.length > 0) {
+                displayPredictions(userPredictions);
+                displayStats(userPredictions);
+            } else {
+                console.warn('No predictions match current user email:', currentUser.email);
+                document.getElementById('predictions-container').style.display = 'none';
+                document.getElementById('no-predictions-message').style.display = 'block';
+            }
+        } else {
+            console.warn('No predictions returned from API or API failed:', response);
+            document.getElementById('predictions-loading').style.display = 'none';
+            document.getElementById('no-predictions-message').style.display = 'block';
+        }
+    } catch (error) {
+        console.error('Error loading predictions:', error);
+        document.getElementById('predictions-loading').style.display = 'none';
+        document.getElementById('no-predictions-message').style.display = 'block';
+    }
+}
+
+// Display predictions list
+function displayPredictions(predictions) {
+    let html = '';
+    predictions.forEach((pred, index) => {
+        const date = new Date(pred.created_at).toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        const riskColor = pred.risk_level === 'HIGH' ? '#dc143c' : (pred.risk_level === 'MEDIUM' ? '#ffa500' : '#228b22');
+        
+        html += `
+            <div onclick="showPredictionDetails(${index})" style="background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.boxShadow='0 6px 12px rgba(0,0,0,0.2); this.style.transform='translateY(-4px)';" onmouseout="this.style.boxShadow='0 2px 4px rgba(0,0,0,0.1); this.style.transform='translateY(0)';">
+                <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 20px; align-items: start; margin-bottom: 15px;">
+                    <div>
+                        <div style="font-size: 18px; font-weight: bold; color: #0066cc;">${formatDiseaseName(pred.predicted_disease)}</div>
+                        <div style="color: #666; font-size: 14px; margin-top: 5px;">📅 ${date}</div>
+                    </div>
+                    <div>
+                        <div style="font-size: 14px; color: #666;">
+                            <div><strong>Confidence:</strong> ${pred.confidence.toFixed(2)}%</div>
+                            <div style="margin-top: 5px;"><strong>Risk Level:</strong> <span style="color: ${riskColor}; font-weight: bold;">${pred.risk_level}</span></div>
+                            <div style="margin-top: 5px;"><strong>Duration:</strong> ${pred.symptom_duration || 'N/A'}</div>
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 32px; color: #0066cc; font-weight: bold;">${pred.confidence.toFixed(0)}%</div>
+                        <div style="font-size: 12px; color: #999; margin-top: 5px;">confidence</div>
+                    </div>
+                </div>
+                <div style="border-top: 1px solid #eee; padding-top: 15px; display: flex; justify-content: center;">
+                    <div style="background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%); color: white; padding: 8px 20px; border-radius: 20px; font-size: 13px; font-weight: bold; transition: all 0.3s ease;" onmouseover="this.style.boxShadow='0 4px 12px rgba(0,102,204,0.4)';" onmouseout="this.style.boxShadow='none';">
+                        👁️ VIEW DETAILS
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    document.getElementById('predictions-list').innerHTML = html;
+    
+    // Store predictions for modal display
+    window.currentPredictions = predictions;
+}
+
+// Show full prediction details in modal
+function showPredictionDetails(index) {
+    const pred = window.currentPredictions[index];
+    if (!pred) return;
+    
+    const date = new Date(pred.created_at).toLocaleDateString('en-US', { 
+        year: 'numeric', 
+        month: 'short', 
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    
+    const riskColor = pred.risk_level === 'HIGH' ? '#dc143c' : (pred.risk_level === 'MEDIUM' ? '#ffa500' : '#228b22');
+    const symptomsHtml = pred.symptoms && Array.isArray(pred.symptoms) 
+        ? pred.symptoms.map(s => `<li style="padding: 8px; background: #f0f0f0; margin: 5px 0; border-radius: 4px;">${s}</li>`).join('')
+        : '<li>No symptoms recorded</li>';
+    
+    const html = `
+        <div style="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; z-index: 9999;" onclick="closeModal()">
+            <div style="background: white; border-radius: 12px; padding: 40px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto; box-shadow: 0 8px 32px rgba(0,0,0,0.3);" onclick="event.stopPropagation();">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                    <h2 style="margin: 0; color: #0066cc; font-size: 28px;">${formatDiseaseName(pred.predicted_disease)}</h2>
+                    <button onclick="closeModal()" style="background: none; border: none; font-size: 28px; cursor: pointer; color: #999;">&times;</button>
+                </div>
+                
+                <div style="background: linear-gradient(135deg, #e8f0ff 0%, #f0f8ff 100%); padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div>
+                            <div style="color: #666; font-size: 14px;">PREDICTION DATE</div>
+                            <div style="font-size: 16px; font-weight: bold; color: #0066cc; margin-top: 8px;">📅 ${date}</div>
+                        </div>
+                        <div>
+                            <div style="color: #666; font-size: 14px;">CONFIDENCE SCORE</div>
+                            <div style="font-size: 28px; font-weight: bold; color: #0066cc; margin-top: 8px;">${pred.confidence.toFixed(2)}%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 25px;">
+                    <h3 style="color: #0066cc; margin-bottom: 15px; margin-top: 0;">Risk Assessment</h3>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; border-left: 4px solid ${riskColor};">
+                            <div style="color: #666; font-size: 12px; font-weight: bold; text-transform: uppercase;">Risk Level</div>
+                            <div style="font-size: 18px; font-weight: bold; color: ${riskColor}; margin-top: 8px;">${pred.risk_level}</div>
+                        </div>
+                        <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; border-left: 4px solid #0066cc;">
+                            <div style="color: #666; font-size: 12px; font-weight: bold; text-transform: uppercase;">Duration</div>
+                            <div style="font-size: 18px; font-weight: bold; color: #0066cc; margin-top: 8px;">${pred.symptom_duration || 'N/A'}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 25px;">
+                    <h3 style="color: #0066cc; margin-bottom: 15px; margin-top: 0;">Symptoms Reported</h3>
+                    <ul style="list-style: none; padding: 0; margin: 0;">
+                        ${symptomsHtml}
+                    </ul>
+                </div>
+                
+                ${pred.profile_name ? `<div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <strong>Profile:</strong> ${pred.profile_name}${pred.age ? ' (Age: ' + pred.age + ')' : ''}
+                </div>` : ''}
+                
+                <div style="background: #fffacd; padding: 15px; border-radius: 8px; border-left: 4px solid #ffa500; margin-bottom: 20px;">
+                    <strong style="color: #ff8c00;">⚠️ Important:</strong> This is an AI prediction. Please consult a qualified healthcare professional for proper diagnosis and treatment.
+                </div>
+                
+                <button onclick="closeModal()" style="background: linear-gradient(135deg, #0066cc 0%, #0052a3 100%); color: white; border: none; padding: 12px 30px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; font-size: 16px;">Close</button>
+            </div>
+        </div>
+    `;
+    
+    document.body.insertAdjacentHTML('beforeend', html);
+}
+
+function closeModal() {
+    const modal = document.querySelector('div[style*="position: fixed"]');
+    if (modal) {
+        modal.remove();
+    }
+}
+
+// Display statistics
+function displayStats(predictions) {
+    const total = predictions.length;
+    const avgConfidence = predictions.reduce((sum, p) => sum + p.confidence, 0) / total;
+    
+    const diseaseCount = {};
+    predictions.forEach(p => {
+        const disease = p.predicted_disease;
+        diseaseCount[disease] = (diseaseCount[disease] || 0) + 1;
+    });
+    
+    const commonDisease = Object.keys(diseaseCount).reduce((a, b) => 
+        diseaseCount[a] > diseaseCount[b] ? a : b
+    );
+    
+    document.getElementById('stat-total').textContent = total;
+    document.getElementById('stat-avg-confidence').textContent = avgConfidence.toFixed(1) + '%';
+    document.getElementById('stat-common-disease').textContent = formatDiseaseName(commonDisease);
+}
+
+// Switch tabs
+function switchTab(tab) {
+    currentTab = tab;
+    
+    // Update button styles
+    document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.style.background = '#e0e0e0';
+        btn.style.color = '#333';
+    });
+    
+    if (tab === 'history') {
+        document.getElementById('history-tab').style.display = 'block';
+        document.getElementById('new-prediction-tab').style.display = 'none';
+        document.querySelectorAll('.tab-button')[0].style.background = '#0066cc';
+        document.querySelectorAll('.tab-button')[0].style.color = 'white';
+        loadPredictionHistory();
+    } else {
+        document.getElementById('history-tab').style.display = 'none';
+        document.getElementById('new-prediction-tab').style.display = 'block';
+        document.querySelectorAll('.tab-button')[1].style.background = '#0066cc';
+        document.querySelectorAll('.tab-button')[1].style.color = 'white';
+    }
+}
 
 // Profile Management
 async function createProfile() {
@@ -143,7 +509,17 @@ async function createProfile() {
 
         if (response.success) {
             currentProfile = response.profile;
+            // Save to browser storage for current session only
+            sessionStorage.setItem(`profile_${currentUser.email}`, JSON.stringify(currentProfile));
+            
+            // Refresh profile list to show new profile
+            await loadAvailableProfiles();
+            
             showPredictionSection();
+            document.getElementById('name').value = '';
+            document.getElementById('age').value = '';
+            document.getElementById('diseases').value = '';
+            alert('Profile created successfully!');
         } else {
             alert('Error: ' + response.error);
         }
@@ -153,21 +529,7 @@ async function createProfile() {
     }
 }
 
-async function loadProfile(profileName) {
-    try {
-        const response = await apiCall(`/profile/load/${profileName}`);
 
-        if (response.success) {
-            currentProfile = response.profile;
-            showPredictionSection();
-        } else {
-            alert('Error: ' + response.error);
-        }
-    } catch (error) {
-        console.error('Profile load error:', error);
-        alert('Failed to load profile');
-    }
-}
 
 function showPredictionSection() {
     document.getElementById('profile-section').style.display = 'none';
@@ -196,6 +558,8 @@ function changeProfile() {
 function setupSymptomSearch() {
     const searchInput = document.getElementById('symptom-search');
     const searchResults = document.getElementById('search-results');
+
+    if (!searchInput) return;
 
     searchInput.addEventListener('input', async function(e) {
         const query = e.target.value.trim();
@@ -279,44 +643,75 @@ function clearSymptoms() {
 }
 
 async function makePrediction() {
+    console.log('makePrediction called');
+    console.log('Selected symptoms:', selectedSymptoms);
+    console.log('All symptoms:', allSymptoms);
+    
     if (Object.keys(selectedSymptoms).length === 0) {
         alert('Please select at least one symptom');
         return;
     }
 
     const duration = document.querySelector('input[name="duration"]:checked').value;
+    console.log('Duration:', duration);
     
     const symptomsDict = {};
     for (const key of allSymptoms) {
         symptomsDict[key] = selectedSymptoms.hasOwnProperty(key) ? 1 : 0;
     }
+    
+    console.log('Symptoms dict:', symptomsDict);
 
     try {
         document.getElementById('predict-btn').disabled = true;
         document.getElementById('predict-btn').innerHTML = '<span class="loading"></span> Analyzing...';
+
+        console.log('Calling /predict endpoint with:', {
+            symptoms: symptomsDict,
+            duration: duration
+        });
 
         const response = await apiCall('/predict', 'POST', {
             symptoms: symptomsDict,
             duration: duration
         });
 
+        console.log('Prediction response:', response);
+
         if (response.success) {
-            // Save to profile
+            // Save to Supabase - include profile name!
+            const profileName = currentProfile && currentProfile.name ? currentProfile.name : 'Default';
+            console.log('Saving with profile name:', profileName);
+            
             const saveResponse = await apiCall('/profile/save_prediction', 'POST', {
+                profile_name: profileName,
                 disease: response.predicted_disease,
                 confidence: response.confidence,
-                duration: duration
+                duration: duration,
+                symptoms: Object.keys(selectedSymptoms)
             });
 
+            console.log('Save response:', saveResponse);
+
             if (saveResponse.success) {
+                console.log('✅ Prediction saved successfully!');
                 displayResults(response, duration, saveResponse.risk_level, saveResponse.risk_score);
+                
+                // Wait a moment then refresh prediction history
+                console.log('Waiting 1 second before refreshing history...');
+                setTimeout(async () => {
+                    console.log('Now loading prediction history...');
+                    await loadPredictionHistory();
+                }, 1000);
+            } else {
+                alert('Prediction made but failed to save: ' + (saveResponse.error || 'Unknown error'));
             }
         } else {
-            alert('Error: ' + response.error);
+            alert('Prediction Error: ' + (response.error || 'Unknown error'));
         }
     } catch (error) {
         console.error('Prediction error:', error);
-        alert('Failed to make prediction. Please try again.');
+        alert('Failed to make prediction. Error: ' + error.message);
     } finally {
         document.getElementById('predict-btn').disabled = false;
         document.getElementById('predict-btn').innerHTML = 'Predict & Save';
