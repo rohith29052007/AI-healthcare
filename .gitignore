@@ -51,9 +51,5 @@ profiles/
 .env.local
 .env.*.local
 
-# Large model files (too big for GitHub)
-models/trained_models.joblib
-*.joblib
-
 # Exclude documentation files
 *.md
