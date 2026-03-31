@@ -7,16 +7,16 @@
     <h1>Welcome to AI Healthcare Assistant</h1>
     <p class="subtitle">Advanced symptom-based disease prediction using Artificial Intelligence</p>
     
-    <div style="text-align: center; margin: 40px 0;">
-        <p style="font-size: 18px; color: #666; margin-bottom: 30px;">
+    <div style="text-align: center; margin: clamp(20px, 5vw, 40px) 0;">
+        <p style="font-size: clamp(14px, 2.5vw, 18px); color: #666; margin-bottom: clamp(20px, 5vw, 30px);">
             Search for your symptoms and get an intelligent health assessment powered by machine learning.
         </p>
         
-        <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
-            <a href="/general_predict" class="btn btn-primary" style="padding: 15px 40px; font-size: 18px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: clamp(10px, 3vw, 20px); margin-top: 20px;">
+            <a href="/general_predict" class="btn btn-primary" style="padding: clamp(12px, 3vw, 15px) clamp(20px, 5vw, 40px); font-size: clamp(14px, 2vw, 18px);">
                 🔍 Quick Symptom Check
             </a>
-            <a href="/personal_predict" class="btn btn-secondary" style="padding: 15px 40px; font-size: 18px;">
+            <a href="/personal_predict" class="btn btn-secondary" style="padding: clamp(12px, 3vw, 15px) clamp(20px, 5vw, 40px); font-size: clamp(14px, 2vw, 18px);">
                 👤 My Health Profile
             </a>
         </div>
@@ -26,33 +26,33 @@
 
 <section class="section">
     <h2>How It Works</h2>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin: 30px 0;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: clamp(20px, 4vw, 30px); margin: clamp(20px, 4vw, 30px) 0;">
         <div style="text-align: center;">
-            <div style="font-size: 40px; margin-bottom: 15px;">🔎</div>
+            <div style="font-size: clamp(32px, 8vw, 48px); margin-bottom: 15px; line-height: 1;">🔎</div>
             <h3>Step 1: Search Symptoms</h3>
-            <p>Search and select your current symptoms from our comprehensive symptom database.</p>
+            <p style="font-size: clamp(14px, 2vw, 16px);">Search and select your current symptoms from our comprehensive symptom database.</p>
         </div>
         <div style="text-align: center;">
-            <div style="font-size: 40px; margin-bottom: 15px;">⏱️</div>
+            <div style="font-size: clamp(32px, 8vw, 48px); margin-bottom: 15px; line-height: 1;">⏱️</div>
             <h3>Step 2: Duration Input</h3>
-            <p>Tell us how long you've experienced these symptoms for better accuracy.</p>
+            <p style="font-size: clamp(14px, 2vw, 16px);">Tell us how long you've experienced these symptoms for better accuracy.</p>
         </div>
         <div style="text-align: center;">
-            <div style="font-size: 40px; margin-bottom: 15px;">🤖</div>
+            <div style="font-size: clamp(32px, 8vw, 48px); margin-bottom: 15px; line-height: 1;">🤖</div>
             <h3>Step 3: AI Prediction</h3>
-            <p>Our AI analyzes your symptoms and provides disease predictions with confidence scores.</p>
+            <p style="font-size: clamp(14px, 2vw, 16px);">Our AI analyzes your symptoms and provides disease predictions with confidence scores.</p>
         </div>
         <div style="text-align: center;">
-            <div style="font-size: 40px; margin-bottom: 15px;">📋</div>
+            <div style="font-size: clamp(32px, 8vw, 48px); margin-bottom: 15px; line-height: 1;">📋</div>
             <h3>Step 4: Results & Advice</h3>
-            <p>Get detailed results with top 3 disease predictions and medical guidance.</p>
+            <p style="font-size: clamp(14px, 2vw, 16px);">Get detailed results with top 3 disease predictions and medical guidance.</p>
         </div>
     </div>
 </section>
 
 <section class="section">
     <h2>Key Features</h2>
-    <ul style="font-size: 16px; line-height: 2;">
+    <ul style="font-size: clamp(14px, 2vw, 16px); line-height: 1.8; padding-left: clamp(20px, 4vw, 40px);">
         <li>✅ <strong>AI-Powered Diagnosis:</strong> Uses 754 diseases and 377 symptoms for accurate predictions</li>
         <li>✅ <strong>Symptom Search:</strong> Easy search and filter from extensive symptom database</li>
         <li>✅ <strong>Duration-Based Analysis:</strong> Adjusts predictions based on symptom duration (acute vs chronic)</li>
@@ -64,7 +64,7 @@
 
 <section class="section" style="background: linear-gradient(135deg, #f0f4f8 0%, #ffffff 100%); border-left: 5px solid #0066cc;">
     <h2>⚕️ Medical Disclaimer</h2>
-    <p style="color: #666;">
+    <p style="color: #666; font-size: clamp(14px, 2vw, 16px);">
         This application is designed as an educational tool and support system. 
         <strong>It is NOT a substitute for professional medical diagnosis or treatment.</strong> 
         Always consult with a qualified healthcare professional for accurate diagnosis and treatment of any health condition.

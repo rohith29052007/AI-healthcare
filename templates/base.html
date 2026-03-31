@@ -2,13 +2,17 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <title>{% block title %}AI Healthcare Assistant{% endblock %}</title>
     <style>
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
         }
 
         body {
@@ -18,18 +22,21 @@
             background-color: #f8f9fa;
         }
 
-        /* Header & Navigation */
+        /* ========== HEADER & NAVIGATION ========== */
         header {
             background: linear-gradient(135deg, #0066cc 0%, #004d99 100%);
             color: white;
             padding: 0;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
         }
 
         nav {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 0 20px;
+            padding: 0 15px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -37,30 +44,66 @@
         }
 
         .logo {
-            font-size: 24px;
+            font-size: clamp(18px, 5vw, 24px);
             font-weight: bold;
             text-decoration: none;
             color: white;
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 8px;
+            flex-shrink: 0;
         }
 
         .logo:hover {
             opacity: 0.9;
         }
 
+        /* Hamburger Menu */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            cursor: pointer;
+            gap: 6px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            padding: 5px;
+        }
+
+        .hamburger span {
+            width: 25px;
+            height: 3px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .hamburger.active span:nth-child(1) {
+            transform: rotate(45deg) translate(10px, 10px);
+        }
+
+        .hamburger.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .hamburger.active span:nth-child(3) {
+            transform: rotate(-45deg) translate(8px, -8px);
+        }
+
         nav ul {
             list-style: none;
             display: flex;
             gap: 30px;
+            align-items: center;
         }
 
         nav a {
             color: white;
             text-decoration: none;
             font-weight: 500;
-            transition: opacity 0.3s;
+            transition: all 0.3s;
+            font-size: clamp(14px, 2vw, 16px);
+            white-space: nowrap;
         }
 
         nav a:hover {
@@ -68,38 +111,92 @@
             text-decoration: underline;
         }
 
-        /* Main Container */
+        /* ========== MOBILE RESPONSIVE NAVIGATION ========== */
+        @media (max-width: 768px) {
+            .hamburger {
+                display: flex;
+            }
+
+            nav ul {
+                position: absolute;
+                top: 70px;
+                left: 0;
+                right: 0;
+                background: linear-gradient(135deg, #0066cc 0%, #004d99 100%);
+                flex-direction: column;
+                gap: 0;
+                max-height: 0;
+                overflow: hidden;
+                transition: max-height 0.3s ease;
+            }
+
+            nav ul.active {
+                max-height: 500px;
+            }
+
+            nav li {
+                width: 100%;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+            }
+
+            nav a {
+                display: block;
+                padding: 15px 20px;
+                font-size: 16px;
+            }
+        }
+
+        /* ========== MAIN CONTAINER ========== */
         .container {
             max-width: 1200px;
             margin: 0 auto;
-            padding: 20px;
+            padding: clamp(10px, 5vw, 20px);
         }
 
         .section {
             background: white;
             border-radius: 8px;
-            padding: 40px;
+            padding: clamp(20px, 5vw, 40px);
             margin: 20px 0;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
 
-        h1, h2, h3 {
+        /* ========== TYPOGRAPHY ========== */
+        h1, h2, h3, h4, h5, h6 {
             color: #0066cc;
             margin-bottom: 20px;
+            line-height: 1.2;
         }
 
         h1 {
-            font-size: 36px;
+            font-size: clamp(28px, 8vw, 40px);
             margin-bottom: 10px;
         }
 
+        h2 {
+            font-size: clamp(24px, 6vw, 32px);
+        }
+
+        h3 {
+            font-size: clamp(20px, 5vw, 26px);
+        }
+
+        h4 {
+            font-size: clamp(16px, 4vw, 20px);
+        }
+
+        p {
+            font-size: clamp(14px, 2vw, 16px);
+            margin-bottom: 15px;
+        }
+
         .subtitle {
-            font-size: 16px;
+            font-size: clamp(14px, 2vw, 16px);
             color: #666;
             margin-bottom: 30px;
         }
 
-        /* Buttons */
+        /* ========== BUTTONS ========== */
         .btn {
             display: inline-block;
             padding: 12px 24px;
@@ -109,7 +206,13 @@
             cursor: pointer;
             transition: all 0.3s;
             border: none;
-            font-size: 16px;
+            font-size: clamp(14px, 2vw, 16px);
+            touch-action: manipulation;
+            min-height: 44px;
+            min-width: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .btn-primary {
@@ -121,6 +224,10 @@
             background-color: #004d99;
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(0,102,204,0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
         }
 
         .btn-secondary {
@@ -143,7 +250,7 @@
             background-color: #990000;
         }
 
-        /* Forms */
+        /* ========== FORMS ========== */
         .form-group {
             margin-bottom: 20px;
         }
@@ -153,11 +260,13 @@
             margin-bottom: 8px;
             font-weight: 600;
             color: #333;
+            font-size: clamp(14px, 2vw, 16px);
         }
 
         input[type="text"],
         input[type="email"],
         input[type="number"],
+        input[type="password"],
         textarea,
         select {
             width: 100%;
@@ -165,11 +274,13 @@
             border: 1px solid #ddd;
             border-radius: 5px;
             font-family: inherit;
+            font-size: 16px; /* Prevents zoom on iOS */
             transition: border-color 0.3s;
         }
 
         input[type="text"]:focus,
         input[type="email"]:focus,
+        input[type="password"]:focus,
         input[type="number"]:focus,
         textarea:focus,
         select:focus {
@@ -178,7 +289,7 @@
             box-shadow: 0 0 0 3px rgba(0,102,204,0.1);
         }
 
-        /* Symptom Search */
+        /* ========== SYMPTOM SEARCH ========== */
         .symptom-search {
             position: relative;
             margin-bottom: 20px;
@@ -204,6 +315,7 @@
             overflow-y: auto;
             z-index: 100;
             display: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
 
         .search-results.active {
@@ -215,17 +327,18 @@
             cursor: pointer;
             border-bottom: 1px solid #eee;
             transition: background 0.2s;
+            font-size: 14px;
         }
 
         .search-result-item:hover {
             background-color: #f0f0f0;
         }
 
-        /* Symptoms Grid */
+        /* ========== GRID LAYOUTS ========== */
         .symptoms-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 15px;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 12px;
             margin: 20px 0;
         }
 
@@ -238,6 +351,8 @@
             border: 2px solid transparent;
             cursor: pointer;
             transition: all 0.3s;
+            gap: 8px;
+            min-height: 44px;
         }
 
         .symptom-item:hover {
@@ -246,61 +361,74 @@
         }
 
         .symptom-item input[type="checkbox"] {
-            margin-right: 10px;
             width: 18px;
             height: 18px;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .symptom-item label {
             margin: 0;
             cursor: pointer;
             flex: 1;
+            font-size: 14px;
         }
 
-        /* Duration Selection */
+        /* ========== DURATION SELECTION ========== */
         .duration-options {
-            display: flex;
-            gap: 15px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
             margin: 20px 0;
-            flex-wrap: wrap;
         }
 
         .duration-option {
             display: flex;
             align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 44px;
+        }
+
+        .duration-option:hover {
+            background: #e8f0ff;
         }
 
         .duration-option input[type="radio"] {
-            margin-right: 8px;
             width: 18px;
             height: 18px;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
         .duration-option label {
             margin: 0;
             cursor: pointer;
+            font-size: 14px;
         }
 
-        /* Results */
+        /* ========== RESULTS & CARDS ========== */
         .result-card {
             background: linear-gradient(135deg, #f0f4f8 0%, #ffffff 100%);
             border-left: 5px solid #0066cc;
-            padding: 20px;
+            padding: clamp(15px, 3vw, 20px);
             border-radius: 5px;
             margin: 15px 0;
         }
 
         .result-disease {
-            font-size: 24px;
+            font-size: clamp(20px, 5vw, 28px);
             font-weight: bold;
             color: #0066cc;
             margin-bottom: 10px;
         }
 
         .result-confidence {
-            font-size: 18px;
+            font-size: clamp(16px, 3vw, 18px);
             color: #666;
             margin-bottom: 10px;
         }
@@ -329,24 +457,29 @@
         .disease-option {
             display: flex;
             justify-content: space-between;
-            padding: 10px;
+            padding: 12px;
             background: white;
             margin: 10px 0;
             border-radius: 5px;
             border: 1px solid #eee;
+            gap: 10px;
         }
 
         .disease-name {
             font-weight: 600;
             color: #333;
+            font-size: 14px;
+            flex: 1;
         }
 
         .disease-probability {
             color: #0066cc;
             font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
         }
 
-        /* Risk Level */
+        /* ========== RISK LEVELS ========== */
         .risk-high {
             color: #cc0000;
             font-weight: bold;
@@ -362,25 +495,27 @@
             font-weight: bold;
         }
 
-        /* Footer */
+        /* ========== FOOTER ========== */
         footer {
             background: #34495e;
             color: white;
             text-align: center;
-            padding: 20px;
+            padding: clamp(15px, 3vw, 20px);
             margin-top: 50px;
+            font-size: 14px;
         }
 
         footer p {
             margin: 0;
         }
 
-        /* Messages */
+        /* ========== ALERTS & MESSAGES ========== */
         .alert {
             padding: 15px;
             margin: 20px 0;
             border-radius: 5px;
             border-left: 5px solid;
+            font-size: 14px;
         }
 
         .alert-success {
@@ -401,7 +536,7 @@
             color: #0c5460;
         }
 
-        /* Loading */
+        /* ========== LOADING ========== */
         .loading {
             display: inline-block;
             width: 20px;
@@ -417,27 +552,168 @@
             100% { transform: rotate(360deg); }
         }
 
-        /* Responsive */
-        @media (max-width: 768px) {
-            nav ul {
-                gap: 15px;
-                font-size: 14px;
-            }
-
-            h1 {
-                font-size: 28px;
+        /* ========== TABLET (768px - 1024px) ========== */
+        @media (max-width: 1024px) {
+            .container {
+                padding: clamp(10px, 4vw, 20px);
             }
 
             .section {
-                padding: 20px;
+                padding: clamp(20px, 4vw, 35px);
+                margin: 15px 0;
+            }
+
+            nav ul {
+                gap: 20px;
+            }
+        }
+
+        /* ========== MOBILE (< 768px) ========== */
+        @media (max-width: 768px) {
+            header {
+                position: sticky;
+                top: 0;
+                z-index: 1000;
+            }
+
+            nav ul {
+                gap: 0;
+            }
+
+            .container {
+                padding: clamp(10px, 3vw, 15px);
+            }
+
+            .section {
+                padding: clamp(15px, 4vw, 25px);
+                margin: 10px 0;
+                border-radius: 6px;
+            }
+
+            h1 {
+                font-size: 24px;
+                margin-bottom: 8px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            h3 {
+                font-size: 16px;
+            }
+
+            .subtitle {
+                font-size: 14px;
+                margin-bottom: 20px;
+            }
+
+            /* Forms on mobile */
+            input[type="text"],
+            input[type="email"],
+            input[type="number"],
+            input[type="password"],
+            textarea,
+            select {
+                padding: 15px; /* Better on mobile */
+                font-size: 16px;
+                border-radius: 8px;
+            }
+
+            .btn {
+                width: 100%;
+                min-height: 48px;
+                padding: 12px;
+                font-size: 16px;
+                margin-bottom: 10px;
             }
 
             .symptoms-grid {
-                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+                grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+                gap: 10px;
+                margin: 15px 0;
+            }
+
+            .symptom-item {
+                padding: 10px;
+                min-height: 48px;
             }
 
             .duration-options {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+
+            .duration-option {
+                padding: 12px;
+                min-height: 48px;
+            }
+
+            .result-card {
+                padding: 15px;
+                margin: 10px 0;
+            }
+
+            .disease-option {
                 flex-direction: column;
+                gap: 8px;
+                padding: 10px;
+            }
+
+            .disease-name {
+                font-size: 14px;
+            }
+
+            .disease-probability {
+                text-align: right;
+            }
+
+            footer {
+                font-size: 12px;
+                padding: 15px 10px;
+            }
+
+            .alert {
+                padding: 12px;
+                font-size: 13px;
+                margin: 15px 0;
+            }
+        }
+
+        /* ========== SMALL MOBILE (< 480px) ========== */
+        @media (max-width: 480px) {
+            nav {
+                height: 60px;
+            }
+
+            .logo {
+                font-size: 18px;
+                gap: 6px;
+            }
+
+            .logo span:last-child {
+                display: none; /* Hide "AI Healthcare" text */
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+
+            h2 {
+                font-size: 18px;
+            }
+
+            .btn {
+                font-size: 14px;
+            }
+
+            .search-results {
+                max-height: 200px;
+            }
+
+            footer p {
+                font-size: 12px;
+                line-height: 1.4;
             }
         }
     </style>
@@ -450,7 +726,12 @@
                 <span>🏥</span>
                 <span>AI Healthcare</span>
             </a>
-            <ul>
+            <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul id="nav-menu">
                 <li><a href="/">Home</a></li>
                 <li><a href="/general_predict">Prediction</a></li>
                 <li><a href="/voice_assistant">🎤 Voice</a></li>
@@ -458,10 +739,10 @@
                 <li><a href="/about">About</a></li>
                 <li><a href="/contact">Contact</a></li>
                 <li id="auth-link" style="display: none;">
-                    <a href="/login" style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;">🔐 Login</a>
+                    <a href="/login">🔐 Login</a>
                 </li>
                 <li id="logout-link" style="display: none;">
-                    <a href="#" style="background-color: rgba(255,255,255,0.2); padding: 8px 12px; border-radius: 4px;" onclick="logout(event); return false;">👤 <span id="user-name">User</span> (Logout)</a>
+                    <a href="#" onclick="logout(event); return false;">👤 <span id="user-name">User</span> (Logout)</a>
                 </li>
             </ul>
         </nav>
@@ -536,6 +817,34 @@
             } catch (error) {
                 alert('Failed to logout');
             }
+        }
+
+        // Hamburger menu toggle
+        const hamburger = document.getElementById('hamburger');
+        const navMenu = document.getElementById('nav-menu');
+
+        if (hamburger) {
+            hamburger.addEventListener('click', function () {
+                hamburger.classList.toggle('active');
+                navMenu.classList.toggle('active');
+            });
+
+            // Close menu when a link is clicked
+            const navLinks = navMenu.querySelectorAll('a');
+            navLinks.forEach(link => {
+                link.addEventListener('click', function () {
+                    hamburger.classList.remove('active');
+                    navMenu.classList.remove('active');
+                });
+            });
+
+            // Close menu when clicking outside
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('nav')) {
+                    hamburger.classList.remove('active');
+                    navMenu.classList.remove('active');
+                }
+            });
         }
 
         // Check auth status when page loads

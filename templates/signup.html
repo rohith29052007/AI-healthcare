@@ -3,54 +3,54 @@
 {% block title %}Sign Up - AI Healthcare Assistant{% endblock %}
 
 {% block content %}
-<section class="section" style="max-width: 500px; margin: 40px auto;">
-    <div style="background: white; padding: 40px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-        <h1 style="text-align: center; margin-bottom: 10px;">Create Account</h1>
-        <p style="text-align: center; color: #666; margin-bottom: 30px;">Secure your health data with a personal account</p>
+<section class="section" style="max-width: 500px; margin: clamp(20px, 5vw, 40px) auto;">
+    <div style="background: white; padding: clamp(20px, 4vw, 40px); border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+        <h1 style="text-align: center; margin-bottom: 10px; font-size: clamp(24px, 6vw, 32px);">Create Account</h1>
+        <p style="text-align: center; color: #666; margin-bottom: 30px; font-size: clamp(14px, 2vw, 16px);">Secure your health data with a personal account</p>
 
         {% if error %}
-        <div style="background-color: #ffebee; border-left: 4px solid #f44336; padding: 15px; margin-bottom: 20px; border-radius: 4px;">
-            <p style="color: #c62828; margin: 0;"><strong>⚠ {{ error }}</strong></p>
+        <div class="alert alert-error">
+            <p><strong>⚠ {{ error }}</strong></p>
         </div>
         {% endif %}
 
         <form id="signup-form">
             <div class="form-group">
                 <label for="fullname">Full Name *</label>
-                <input type="text" id="fullname" name="fullname" required placeholder="John Doe" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                <input type="text" id="fullname" name="fullname" required placeholder="John Doe">
             </div>
 
             <div class="form-group">
                 <label for="email">Email Address *</label>
-                <input type="email" id="email" name="email" required placeholder="your@email.com" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                <input type="email" id="email" name="email" required placeholder="your@email.com">
             </div>
 
             <div class="form-group">
                 <label for="password">Password *</label>
-                <input type="password" id="password" name="password" required placeholder="At least 8 characters" minlength="8" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
-                <small style="color: #666;">Password must be at least 8 characters long</small>
+                <input type="password" id="password" name="password" required placeholder="At least 8 characters" minlength="8">
+                <small style="color: #666; display: block; margin-top: 6px;">Password must be at least 8 characters long</small>
             </div>
 
             <div class="form-group">
                 <label for="confirm_password">Confirm Password *</label>
-                <input type="password" id="confirm_password" name="confirm_password" required placeholder="Re-enter your password" minlength="8" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                <input type="password" id="confirm_password" name="confirm_password" required placeholder="Re-enter your password" minlength="8">
             </div>
 
-            <div style="margin: 20px 0; padding: 15px; background: #f0f7ff; border-left: 4px solid #0066cc; border-radius: 4px;">
-                <p style="margin: 0; font-size: 14px; color: #0066cc;">
+            <div style="margin: 20px 0; padding: clamp(12px, 3vw, 15px); background: #f0f7ff; border-left: 4px solid #0066cc; border-radius: 4px;">
+                <p style="margin: 0; font-size: clamp(13px, 2vw, 14px); color: #0066cc;">
                     <strong>🔒 Your Privacy:</strong> Your health data will be stored securely and never shared with third parties. 
                     Only you can access your personal health profiles and medical history.
                 </p>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 16px; margin-bottom: 15px;">
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 15px;">
                 Create Account
             </button>
         </form>
 
-        <div style="text-align: center; padding: 20px 0; border-top: 1px solid #eee;">
-            <p style="margin: 10px 0; color: #666;">Already have an account?</p>
-            <a href="/login" style="color: #0066cc; text-decoration: none; font-weight: bold; font-size: 16px;">Sign In</a>
+        <div style="text-align: center; padding: clamp(15px, 3vw, 20px) 0; border-top: 1px solid #eee;">
+            <p style="margin: 10px 0; color: #666; font-size: clamp(14px, 2vw, 16px);">Already have an account?</p>
+            <a href="/login" style="color: #0066cc; text-decoration: none; font-weight: bold; font-size: clamp(14px, 2vw, 16px);">Sign In</a>
         </div>
     </div>
 </section>
@@ -142,6 +142,12 @@ document.getElementById('signup-form').addEventListener('submit', async function
 .btn:disabled {
     background-color: #999;
     cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+    input[type="password"] {
+        font-size: 16px !important;
+    }
 }
 </style>
 {% endblock %}

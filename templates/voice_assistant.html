@@ -8,56 +8,56 @@
     <p class="subtitle">Speak your symptoms and get instant AI predictions</p>
 
     <!-- Voice Input Section -->
-    <div id="inputSection" style="background: #f0f4f8; padding: 30px; border-radius: 8px; margin: 30px 0;">
-        <h3 style="margin-bottom: 30px; text-align: center;">Voice Input</h3>
+    <div id="inputSection" style="background: #f0f4f8; padding: clamp(20px, 4vw, 30px); border-radius: 8px; margin: clamp(20px, 3vw, 30px) 0;">
+        <h3 style="margin-bottom: clamp(20px, 4vw, 30px); text-align: center; font-size: clamp(18px, 4vw, 22px);">Voice Input</h3>
         
-        <div style="text-align: center; margin-bottom: 30px;">
+        <div style="text-align: center; margin-bottom: clamp(20px, 4vw, 30px);">
             <div id="voiceButton" class="btn btn-primary" 
-                 style="width: 150px; height: 150px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 50px; color: white; transition: all 0.3s ease; background-color: #0066cc;"
+                 style="width: clamp(120px, 30vw, 150px); height: clamp(120px, 30vw, 150px); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: clamp(40px, 10vw, 50px); color: white; transition: all 0.3s ease; background-color: #0066cc;"
                  title="Click to start recording">
                 🎤
             </div>
-            <p style="margin-top: 15px; color: #666;">
+            <p style="margin-top: 15px; color: #666; font-size: clamp(12px, 2vw, 14px);">
                 <small id="recordingStatus">Ready to listen...</small>
             </p>
         </div>
 
         <!-- Recognized Text Display -->
         <div style="margin-bottom: 20px;">
-            <label style="font-weight: bold; display: block; margin-bottom: 10px;">You said:</label>
-            <div id="recognizedText" style="min-height: 80px; background-color: white; border: 2px dashed #ccc; padding: 15px; border-radius: 4px;">
-                <p style="color: #999; margin: 0;">Your speech will appear here...</p>
+            <label style="font-weight: bold; display: block; margin-bottom: 10px; font-size: clamp(13px, 2vw, 15px);">You said:</label>
+            <div id="recognizedText" style="min-height: 80px; background-color: white; border: 2px dashed #ccc; padding: clamp(12px, 2vw, 15px); border-radius: 4px;">
+                <p style="color: #999; margin: 0; font-size: clamp(13px, 2vw, 14px);">Your speech will appear here...</p>
             </div>
         </div>
 
         <!-- Manual Text Input Alternative -->
         <div style="margin-bottom: 20px;">
-            <label for="symptomInput" style="font-weight: bold; display: block; margin-bottom: 10px;">Or type your symptoms:</label>
-            <textarea id="symptomInput" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 14px;" rows="3" placeholder="Example: I have fever and headache"></textarea>
+            <label for="symptomInput" style="font-weight: bold; display: block; margin-bottom: 10px; font-size: clamp(13px, 2vw, 15px);">Or type your symptoms:</label>
+            <textarea id="symptomInput" style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; font-size: 16px;" rows="3" placeholder="Example: I have fever and headache"></textarea>
         </div>
 
         <!-- Auto-Predict Toggle -->
-        <div style="margin-bottom: 25px; text-align: center; background: #e3f2fd; padding: 15px; border-radius: 4px;">
-            <label style="display: flex; align-items: center; justify-content: center; cursor: pointer; gap: 10px;">
-                <input type="checkbox" id="autoPredictToggle" checked style="width: 20px; height: 20px; cursor: pointer;">
-                <span style="font-weight: 500; color: #0066cc;">Auto-predict & speak recommendations after voice input</span>
+        <div style="margin-bottom: 25px; text-align: center; background: #e3f2fd; padding: clamp(12px, 2vw, 15px); border-radius: 4px;">
+            <label style="display: flex; align-items: center; justify-content: center; cursor: pointer; gap: 10px; flex-wrap: wrap;">
+                <input type="checkbox" id="autoPredictToggle" checked style="width: 20px; height: 20px; cursor: pointer; flex-shrink: 0;">
+                <span style="font-weight: 500; color: #0066cc; font-size: clamp(12px, 2vw, 14px);">Auto-predict & speak recommendations after voice input</span>
             </label>
-            <p style="margin: 10px 0 0 0; font-size: 13px; color: #666;">When enabled, AI will automatically analyze your symptoms and speak the remedies</p>
+            <p style="margin: 10px 0 0 0; font-size: clamp(12px, 1.8vw, 13px); color: #666;">When enabled, AI will automatically analyze your symptoms and speak the remedies</p>
         </div>
 
         <!-- Submit Button -->
         <div style="text-align: center;">
-            <button id="analyzeBtn" class="btn btn-primary" onclick="analyzeSymptons()" style="padding: 12px 40px; font-size: 16px;">
+            <button id="analyzeBtn" class="btn btn-primary" onclick="analyzeSymptons()" style="padding: 12px clamp(20px, 4vw, 40px); font-size: clamp(14px, 2vw, 16px); width: 100%;">
                 🔍 Analyze Symptoms
             </button>
         </div>
     </div>
 
     <!-- Health Tip Section -->
-    <div style="background: #f0f4f8; padding: 30px; border-radius: 8px; margin: 30px 0; border-left: 4px solid #0099ff;">
-        <h3 style="margin-bottom: 20px;">💡 Daily Health Tip</h3>
-        <p id="healthTip" style="color: #666; margin-bottom: 20px; font-size: 16px;">Click the button below for a daily health tip...</p>
-        <button class="btn btn-secondary" onclick="getHealthTip()" style="padding: 10px 25px;">
+    <div style="background: #f0f4f8; padding: clamp(20px, 4vw, 30px); border-radius: 8px; margin: clamp(20px, 3vw, 30px) 0; border-left: 4px solid #0099ff;">
+        <h3 style="margin-bottom: clamp(15px, 2vw, 20px); font-size: clamp(18px, 4vw, 22px);">💡 Daily Health Tip</h3>
+        <p id="healthTip" style="color: #666; margin-bottom: 20px; font-size: clamp(13px, 2vw, 16px);">Click the button below for a daily health tip...</p>
+        <button class="btn btn-secondary" onclick="getHealthTip()" style="padding: 10px 25px; width: 100%;">
             Get Health Tip
         </button>
     </div>
@@ -65,29 +65,29 @@
     <!-- Results Section (Hidden initially) -->
     <div id="resultsSection" style="display: none;">
         <!-- Prediction Results -->
-        <h3 style="margin-bottom: 30px; margin-top: 40px;">📊 Prediction Results</h3>
+        <h3 style="margin-bottom: clamp(20px, 3vw, 30px); margin-top: clamp(30px, 5vw, 40px); font-size: clamp(18px, 4vw, 22px);">📊 Prediction Results</h3>
 
         <!-- Recognized Symptoms -->
-        <div style="margin-bottom: 30px;">
-            <h4 style="color: #0066cc; margin-bottom: 15px;">Recognized Symptoms:</h4>
+        <div style="margin-bottom: clamp(20px, 3vw, 30px);">
+            <h4 style="color: #0066cc; margin-bottom: 15px; font-size: clamp(15px, 2.5vw, 18px);">Recognized Symptoms:</h4>
             <div id="recognizedSymptoms" style="display: flex; flex-wrap: wrap; gap: 10px;">
                 <!-- Symptoms will appear here -->
             </div>
         </div>
 
         <!-- Prediction -->
-        <div style="background: #fffbf0; border-left: 4px solid #ff9800; padding: 25px; border-radius: 4px; margin-bottom: 30px;">
-            <h4 style="color: #0066cc; margin-bottom: 20px;">Predicted Condition</h4>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <div style="background: #fffbf0; border-left: 4px solid #ff9800; padding: clamp(20px, 3vw, 25px); border-radius: 4px; margin-bottom: clamp(20px, 3vw, 30px);">
+            <h4 style="color: #0066cc; margin-bottom: 20px; font-size: clamp(15px, 2.5vw, 18px);">Predicted Condition</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: clamp(15px, 3vw, 30px);">
                 <div>
-                    <p style="color: #666; margin-bottom: 10px;">Disease:</p>
-                    <h3 id="predictedDisease" style="color: #0066cc; margin: 0;">-</h3>
+                    <p style="color: #666; margin-bottom: 10px; font-size: clamp(13px, 2vw, 14px);">Disease:</p>
+                    <h3 id="predictedDisease" style="color: #0066cc; margin: 0; font-size: clamp(18px, 4vw, 24px);">-</h3>
                 </div>
                 <div>
-                    <p style="color: #666; margin-bottom: 10px;">Confidence:</p>
-                    <div style="background: #e0e0e0; height: 30px; border-radius: 4px; overflow: hidden;">
+                    <p style="color: #666; margin-bottom: 10px; font-size: clamp(13px, 2vw, 14px);">Confidence:</p>
+                    <div style="background: #e0e0e0; height: 40px; border-radius: 4px; overflow: hidden;">
                         <div id="confidenceBar" style="background-color: #4caf50; width: 0%; height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; transition: width 0.3s;">
-                            <span id="confidenceText">0%</span>
+                            <span id="confidenceText" style="font-size: clamp(12px, 2vw, 14px);">0%</span>
                         </div>
                     </div>
                 </div>
@@ -95,9 +95,9 @@
         </div>
 
         <!-- Voice Response -->
-        <div style="margin-bottom: 30px;">
-            <h4 style="color: #0066cc; margin-bottom: 15px;">AI Assistant Response:</h4>
-            <p id="voiceResponse" style="background: #f5f5f5; padding: 20px; border-radius: 4px; border-left: 4px solid #0066cc; color: #333; line-height: 1.6;">
+        <div style="margin-bottom: clamp(20px, 3vw, 30px);">
+            <h4 style="color: #0066cc; margin-bottom: 15px; font-size: clamp(15px, 2.5vw, 18px);">AI Assistant Response:</h4>
+            <p id="voiceResponse" style="background: #f5f5f5; padding: clamp(15px, 2vw, 20px); border-radius: 4px; border-left: 4px solid #0066cc; color: #333; line-height: 1.6; font-size: clamp(13px, 2vw, 15px);">
                 <!-- Response will appear here -->
             </p>
             <button id="playResponseBtn" class="btn btn-secondary" onclick="playVoiceResponse()" style="padding: 10px 25px; margin-top: 15px;">
